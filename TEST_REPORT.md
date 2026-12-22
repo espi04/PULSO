@@ -1,4 +1,22 @@
-# Verificación de Pulso V1
+# Verificación de Pulso
+
+## V1.1 · Pop Stage — 22 de diciembre de 2026
+
+- **29 pruebas unitarias aprobadas**, incluidas migración de presets y conservación de asignaciones y nombres personalizados.
+- **36 comprobaciones de navegador aprobadas en WebKit 26.5** sobre el build de publicación.
+- Modo de práctica automático: ajustes ocultos, pausa sin salir, salida que detiene audio y recuperación de controles.
+- Señal con relleno del instrumento, aro grueso y varios puntos anticipados en el mismo elemento.
+- Vistas táctiles iPhone, iPhone SE e iPad; escenario ajustado al viewport y batería reorganizada en vertical.
+- Alternativa sin Fullscreen API y con solicitud rechazada; audio y salida continúan funcionando. Escape sale en el modo alternativo.
+- Revalidación de importación, persistencia, bucles, velocidad, mapeos y reproducción con el servidor apagado.
+- Sintaxis, referencias DOM, manifest y recursos de caché: correctos.
+
+La integración usa el motor WebKit en Linux y no sustituye una prueba en un dispositivo iOS físico. GitHub Actions ejecuta Chromium y WebKit antes de desplegar cada cambio. Los logs de esta versión están en `validation/`.
+
+---
+
+## Historial: pruebas de V1.0
+
 
 Fecha: 22 de diciembre de 2026.
 

@@ -1,8 +1,12 @@
 {
-  "checks_passed": 25,
+  "checks_passed": 36,
   "checks": [
     "webkit: three original exercises and eight playable pads",
     "webkit: service worker installs under a repository subpath",
+    "webkit: playback opens distraction-free stage automatically",
+    "webkit: hits fill the pad and use a thick bright rim",
+    "webkit: pause keeps the stage open",
+    "webkit: leaving practice stops playback and restores settings",
     "webkit: user gesture starts real audio and a count-in",
     "webkit: several upcoming hits visible on the same drum",
     "webkit: audio scheduled in future with simultaneous hits",
@@ -21,10 +25,17 @@
     "webkit: imported exercise can be deleted",
     "webkit: no uncaught JavaScript errors",
     "webkit/iphone: no page-level horizontal overflow",
+    "webkit/iphone: focused stage fits the viewport",
     "webkit/iphone: touch layout, playback and help work",
     "webkit/iphone-se: no page-level horizontal overflow",
+    "webkit/iphone-se: focused stage fits the viewport",
     "webkit/iphone-se: touch layout, playback and help work",
     "webkit/ipad: no page-level horizontal overflow",
-    "webkit/ipad: touch layout, playback and help work"
+    "webkit/ipad: focused stage fits the viewport",
+    "webkit/ipad: touch layout, playback and help work",
+    "webkit: focus and audio work without the Fullscreen API",
+    "webkit: Escape exits fallback mode and stops playback",
+    "webkit: rejected fullscreen keeps viewport practice and audio working",
+    "webkit: exit works after a fullscreen rejection"
   ]
 }

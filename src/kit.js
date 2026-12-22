@@ -43,7 +43,18 @@ export function createKit(svg, onHit) {
     group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trigger();}});
     pads[id]={group,rim,guide,dots,layout:l,manualUntil:0};
   }
+  let portrait = false;
+  const portraitPositions = {crash:[145,120],ride:[555,120],tom1:[260,280],tom2:[440,280],hihat:[105,430],snare:[285,490],floor:[555,480],kick:[395,700]};
   return {
+    setPortrait(value) {
+      if(value===portrait)return;
+      portrait=value;
+      svg.setAttribute('viewBox',value?'0 0 700 850':'0 0 1000 570');
+      for(const [id,pad] of Object.entries(pads)){
+        const [x,y]=portraitPositions[id];
+        pad.group.setAttribute('transform',value?`translate(${x-pad.layout.x} ${y-pad.layout.y})`:'translate(0 0)');
+      }
+    },
     flash(id){pads[id].manualUntil=performance.now()+140;},
     render(events, now, ahead, enabled, quiet) {
       const byId=Object.fromEntries(INSTRUMENTS.map(x=>[x.id,[]]));
@@ -52,9 +63,11 @@ export function createKit(svg, onHit) {
         const pad=pads[instrument.id], l=pad.layout;
         pad.group.classList.toggle('muted-pad', !enabled.has(instrument.id));
         const hits=byId[instrument.id];
-        const flashing=pad.manualUntil>performance.now() || hits.some(e=>e.at<=now&&e.at>now-.115);
-        pad.rim.style.opacity=flashing?'1':'.2';
-        pad.rim.style.strokeWidth=flashing?'9':'5';
+        const flashing=pad.manualUntil>performance.now() || hits.some(e=>e.at<=now&&e.at>now-.18);
+        pad.group.classList.toggle('is-hit',flashing);
+        const imminent=hits.some(e=>e.at>now&&e.at-now<.28);
+        pad.rim.style.opacity=flashing?'1':imminent?'.85':'.45';
+        pad.rim.style.strokeWidth=flashing?'13':imminent?'8':'5';
         pad.guide.style.display=quiet?'none':'';
         // Reuse SVG nodes: no per-frame DOM allocation after initial warm-up.
         const upcoming=quiet?[]:hits.filter(e=>e.at>now&&e.at-now<=ahead).slice(0,64);
@@ -65,7 +78,7 @@ export function createKit(svg, onHit) {
           const node=pad.dots.children[i];
           node.setAttribute('cx', l.entry[0]+(l.x-l.entry[0])*fraction);
           node.setAttribute('cy', l.entry[1]+(l.y-30-l.entry[1])*fraction);
-          node.setAttribute('r', 5+fraction*4);
+          node.setAttribute('r', 8+fraction*7);
         });
       }
     },

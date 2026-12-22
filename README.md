@@ -1,11 +1,16 @@
 # Pulso · Batería paso a paso
 
-V1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
+V1.1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
+
+Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
 
 ## Qué incluye
 
 - Importación de archivos `.mid` / `.midi` con revisión de cada nota y su instrumento.
 - Ocho elementos de batería: bombo, caja, charles, dos toms, tom base, crash y ride.
+- Modo de práctica automático: batería a toda pantalla, pausa y salida; solicita Fullscreen nativo si está disponible y usa un modo de ventana completa si no. En vertical reorganiza los instrumentos.
+- Estética pop de escenario en violeta, fucsia y turquesa; ejercicios Primer pulso de Rumi, El groove de Mira y Los octavos de Zoey.
+- Señal de golpe con relleno completo del instrumento, aro grueso y puntos más grandes.
 - Varios puntos simultáneos por instrumento: se acercan antes del golpe y el aro se ilumina al tocar. Los golpes simultáneos iluminan sus respectivos instrumentos juntos.
 - Sonido sintetizado de batería, respetando la intensidad de los golpes.
 - Velocidad de 25% a 150%, anticipación visual de 0,5 a 3 segundos y ajuste visual de −300 a +300 ms.
@@ -13,7 +18,7 @@ V1 de una aplicación web instalable para practicar **ejercicios MIDI de baterí
 - Activar o silenciar instrumentos para practicar por partes.
 - Modo de luz simple sin puntos en movimiento; activado por defecto si el dispositivo solicita reducir movimiento.
 - Ejercicios importados guardados localmente en IndexedDB, preferencias locales y recursos offline mediante service worker.
-- Tres ejercicios originales incluidos: Primer pulso, Rock paso a paso y Charles en octavos.
+- Tres ejercicios originales incluidos: Primer pulso de Rumi, El groove de Mira y Los octavos de Zoey.
 - Tests unitarios e integración con navegador real. Despliegue de GitHub Pages mediante Actions.
 
 **Fuera de la V1:** importar o analizar canciones, sincronizar con MP3, escuchar/puntuar al alumno, grabar o conectar una batería electrónica. Leer las notas del MIDI de un ejercicio sí es necesario para guiarlo; no se realiza separación de audio ni reconocimiento de canciones.
@@ -48,7 +53,7 @@ git push -u origin main
 
 No se publica en App Store y no necesita cuota Apple Developer. La URL debe servirse por HTTPS para instalar el service worker. Un servidor local HTTP en la IP de tu ordenador puede permitir ver la app, pero no garantiza el modo instalable/offline en iOS. `localhost` se permite para las pruebas de desarrollo.
 
-El proyecto no está conectado a ningún repositorio y no se ha subido ni publicado por adelantado. Puedes usar GitHub Desktop en lugar de los comandos.
+El proyecto ya está publicado en `espi04/PULSO`. Los pasos anteriores sirven para crear tu propia copia. Puedes usar GitHub Desktop en lugar de los comandos.
 
 ## Importar ejercicios
 
@@ -69,6 +74,14 @@ Puedes descargar ejercicios desde [Groove Monkee](https://groovemonkee.com/pages
 - Se conserva el silencio inicial y final hasta el siguiente límite de compás. Usa Desde/Hasta compás para reducir el fragmento.
 - Los BPM mostrados son los iniciales multiplicados por la velocidad; si hay cambios de tempo se indica «variable».
 - Los golpes abiertos/cerrados de charles se representan en el mismo elemento. Los sonidos son una aproximación sintetizada, no un banco de muestras realista.
+
+## Pantalla de práctica
+
+Al pulsar Reproducir se abre el escenario automáticamente. Solo se ven batería, título, compás y controles de pausa, reinicio y salida. Pausar mantiene el escenario abierto; Salir detiene el ejercicio y recupera los ajustes. Escape también permite salir.
+
+La solicitud nativa de pantalla completa se hace desde el gesto de reproducción. Si no está disponible o el navegador la rechaza, el escenario ocupa todo el viewport sin interrumpir el audio. En iPhone, instala desde Safari en la pantalla de inicio para ocultar las barras del navegador. La casilla «Pantalla de práctica al empezar» permite desactivarlo.
+
+Las actualizaciones del service worker recargan la app cuando está en reposo; si se está practicando, esperan hasta salir o detener la práctica. El nombre de los presets de V1 se actualiza sin modificar los MIDI, las asignaciones guardadas ni los nombres personalizados.
 
 ## Uso y sincronización
 
@@ -111,7 +124,9 @@ El test inicia y cierra su propio servidor, sirve la app en una subcarpeta como 
 | `src/midi.js` | Lector MIDI, asignaciones y conversiones de tiempo |
 | `src/timeline.js` | Posición, bucles y ventanas de eventos; funciones puras |
 | `src/audio.js` | Síntesis y transporte con reloj de audio |
-| `src/kit.js` | Batería SVG y señales |
+| `src/kit.js` | Batería SVG, señales y disposición vertical |
+| `src/focus.js` | Modo de práctica y pantalla completa con alternativa |
+| `src/presets.js` | Nombres de ejercicios incluidos y migración de V1 |
 | `src/storage.js` | Persistencia local |
 | `src/app.js` | Interfaz, importación y ajustes |
 | `sw.js` | Caché offline de recursos propios |

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#122c2a">
+  <meta name="theme-color" content="#110b24">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="Aprende a tocar la batería a tu ritmo. Ejercicios MIDI con guía visual, sin conexión.">
@@ -16,14 +16,14 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Pulso, inicio"><span class="brand-icon" aria-hidden="true">ııı</span>pulso<span class="edition">ESTUDIO DE RITMO</span></a>
+    <a class="brand" href="./" aria-label="Pulso, inicio"><span class="brand-icon" aria-hidden="true">ııı</span>pulso<span class="edition">POP STAGE</span></a>
     <div class="top-actions"><span id="offline-status" class="connection">Preparando…</span><button id="help-button" class="icon-button" aria-label="Ayuda e instalación">?</button></div>
   </header>
   <main class="workspace">
     <aside class="library">
       <div class="eyebrow">TU ESPACIO DE PRÁCTICA</div>
-      <h1>Un golpe.<br>Un paso más.</h1>
-      <p class="muted intro">Escucha, sigue la luz<br>y encuentra tu ritmo.</p>
+      <h1>Tu ritmo.<br>Tu poder.</h1>
+      <p class="muted intro">Entra en escena.<br>Sigue la luz y toca a tu ritmo.</p>
       <button id="import-button" class="import-button"><span aria-hidden="true">＋</span> Importar ejercicio MIDI</button>
       <input id="midi-file" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
       <div class="library-heading"><h2>Mis ejercicios</h2><span id="exercise-count" class="tiny">0</span></div>
@@ -32,6 +32,7 @@
       <a class="source-link" href="https://groovemonkee.com/pages/free-midi-loops" target="_blank" rel="noopener noreferrer">Buscar ejercicios gratuitos <span aria-hidden="true">↗</span></a>
     </aside>
     <section class="practice" aria-labelledby="exercise-title">
+      <div class="focus-heading"><div><span class="eyebrow">TU ESCENARIO</span><h2 id="focus-title">Tu ejercicio</h2></div><button id="exit-focus" class="focus-exit">Salir de la práctica ×</button></div>
       <div class="practice-heading">
         <div><div class="eyebrow" id="exercise-kind">EJERCICIO GUIADO</div><h2 id="exercise-title">Preparando el estudio…</h2><p id="exercise-detail" class="muted">Todo empieza con un pulso.</p></div>
         <button id="edit-button" class="text-button" disabled>Instrumentos ↗</button>
@@ -42,6 +43,7 @@
         <div class="countdown" id="countdown" hidden><span>PREPÁRATE</span><strong id="count-number">4</strong></div>
         <div class="stage-bottom"><span><i class="legend-dot"></i> El punto se acerca · <b>la luz marca el golpe</b></span><span id="playback-status" role="status">Listo para empezar</span></div>
       </div>
+      <div class="focus-controls"><button id="focus-restart" class="round-button" aria-label="Reiniciar en pantalla completa">↺</button><button id="focus-play" class="play-button">Pausar</button><span class="focus-hint">Sigue la luz. Tú puedes.</span></div>
       <div class="transport">
         <button id="restart-button" class="round-button" aria-label="Volver al inicio del fragmento" disabled>↺</button>
         <button id="play-button" class="play-button" disabled><span id="play-symbol" aria-hidden="true">▶</span><span id="play-label">Reproducir</span></button>
@@ -54,6 +56,7 @@
       </div>
       <section class="instrument-section"><div class="section-line"><h3>Practica por partes</h3><span class="tiny">Toca un nombre para activar o silenciar</span></div><div id="instrument-toggles" class="instrument-toggles"></div></section>
       <details class="more-settings"><summary>Ajustes de práctica <span aria-hidden="true">＋</span></summary><div class="advanced-grid">
+        <label class="check-label"><input id="auto-focus" type="checkbox" checked> Pantalla de práctica al empezar</label>
         <label class="check-label"><input id="count-in" type="checkbox" checked> Cuenta de entrada: 4 pulsos</label>
         <label class="check-label"><input id="quiet-motion" type="checkbox"> Luz simple, sin puntos en movimiento</label>
         <label>Desde compás <select id="from-bar" aria-label="Desde compás"></select></label>
@@ -61,7 +64,7 @@
         <label>Volumen <input id="volume" type="range" min="0" max="100" value="65"></label>
         <label>Adelanto de la luz <span id="visual-offset-value">0 ms</span><input id="visual-offset" type="range" min="-300" max="300" step="10" value="0"><small>Positivo: la señal llega antes. Ajusta si sonido y luz no coinciden.</small></label>
       </div></details>
-      <footer class="practice-footer"><span>Sin prisa. A tu ritmo.</span><span>PULSO / V1.0</span></footer>
+      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V1.1 · POP STAGE</span></footer>
     </section>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
@@ -75,10 +78,11 @@
   </dialog>
   <dialog id="help-dialog" aria-labelledby="help-title"><form method="dialog"><div class="dialog-header"><div><div class="eyebrow">BIENVENIDO A PULSO</div><h2 id="help-title">Tu batería, paso a paso.</h2></div><button class="icon-button" aria-label="Cerrar ayuda">×</button></div></form>
     <ol class="help-steps"><li><b>Elige un ejercicio.</b> Prueba los incluidos o importa un archivo MIDI de batería.</li><li><b>Sigue los puntos.</b> Se acercan al centro de cada instrumento. Cuando llega el golpe, su aro se ilumina.</li><li><b>Empieza por una parte.</b> Silencia instrumentos, baja la velocidad y repite un fragmento.</li></ol>
+    <h3>Tu escenario, sin distracciones</h3><p>Al reproducir se abre una pantalla dedicada a la batería. Usa Pausar para descansar o Salir de la práctica para volver a los ajustes. En navegadores compatibles se activa pantalla completa. Si Safari no lo permite, se ocupa toda el área disponible; añadir la app a la pantalla de inicio permite ocultar las barras del navegador.</p>
     <h3>En iPhone o iPad</h3><p>Abre la dirección de la app en Safari. Pulsa Compartir → Añadir a pantalla de inicio. Tras la primera carga completa, los ejercicios guardados funcionan sin conexión.</p>
     <p class="notice">Usa el altavoz o auriculares con cable para empezar. Si utilizas Bluetooth, ajusta el adelanto de la luz para compensar el desfase.</p>
     <h3>Sobre tus ejercicios</h3><p>Se guardan en este navegador. Conserva los MIDI originales: borrar los datos de Safari también elimina los ejercicios importados.</p>
-    <p>La V1 guía ejercicios; no analiza canciones, no escucha lo que tocas y no puntúa los golpes. Los sonidos son sintetizados. Los tres ejercicios incluidos son originales de Pulso.</p>
+    <p>Pulso guía ejercicios; no analiza canciones, no escucha lo que tocas y no puntúa los golpes. Los sonidos son sintetizados. Los tres ejercicios incluidos son originales de Pulso.</p>
     <form method="dialog"><button class="primary-button">Entendido, vamos a tocar</button></form>
   </dialog>
   <noscript>Activa JavaScript para practicar con Pulso.</noscript>

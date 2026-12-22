@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.1.0 — 2026-12-22
+
+- Pantalla de práctica automática con batería ampliada, pausa, reinicio y salida.
+- Pantalla completa nativa al reproducir cuando el navegador la admite; alternativa de viewport para Safari y solicitudes rechazadas.
+- Distribución vertical de la batería en teléfonos y ajuste horizontal para pantallas bajas.
+- Señales más visibles: relleno del instrumento, aro grueso y puntos más grandes con borde blanco.
+- Tema pop de escenario violeta, fucsia y turquesa; ejercicios de Rumi, Mira y Zoey.
+- Migración de los nombres originales sin alterar ejercicios importados ni asignaciones personalizadas.
+- Caché offline actualizada; nuevas versiones se aplican cuando la práctica está en reposo.
+
+
 ## 1.0.0 — 2026-12-22
 
 Primera versión de Pulso para ejercicios MIDI: batería SVG, señales anticipadas, reproducción sintetizada con reloj de audio, velocidad y repetición, práctica por instrumentos, importación con asignaciones editables, almacenamiento local y modo web instalable offline. Incluye ejercicios originales, tests y despliegue para GitHub Pages.

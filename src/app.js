@@ -3,37 +3,46 @@ import { loadExercises, saveExercise, deleteExercise } from './storage.js';
 import { DrumAudio, Transport } from './audio.js';
 import { eventsInWindow } from './timeline.js';
 import { createKit } from './kit.js';
+import { createFocusMode } from './focus.js';
+import { PRESETS, upgradePreset } from './presets.js';
 const $ = id => document.getElementById(id);
 const audio = new DrumAudio();
-let exercises=[], current=null, events=[], pending=null, editingId=null, busy=false, frameId=null;
+let exercises=[], current=null, events=[], pending=null, editingId=null, busy=false, frameId=null, reloadPending=false;
 let enabled=new Set(INSTRUMENTS.map(x=>x.id));
-let preferences={speed:100,lookahead:1.5,volume:65,visualOffset:0,countIn:true,loop:true,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
+let preferences={speed:100,lookahead:1.5,volume:65,visualOffset:0,countIn:true,loop:true,autoFocus:true,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
 try {const saved=JSON.parse(localStorage.getItem('pulso-preferences')||'null'); if(saved){
   for(const [key,min,max] of [['speed',25,150],['lookahead',.5,3],['volume',0,100],['visualOffset',-300,300]]) if(Number.isFinite(saved[key])) preferences[key]=Math.max(min,Math.min(max,saved[key]));
-  for(const key of ['countIn','loop','quiet']) if(typeof saved[key]==='boolean') preferences[key]=saved[key];
+  for(const key of ['countIn','loop','quiet','autoFocus']) if(typeof saved[key]==='boolean') preferences[key]=saved[key];
 }}catch{/* Defaults if storage is unavailable. */}
 const persistPreferences=()=>{try{localStorage.setItem('pulso-preferences',JSON.stringify(preferences));}catch{/* Practice still works without preferences. */}};
 let toastTimer;
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5000);}
+const focusMode=createFocusMode(document.querySelector('.practice'),{onExit:()=>stop(),returnTo:$('play-button')});
 const transport=new Transport(audio,()=>{updatePlayButton();renderFrame();});
 const kit=createKit($('drum-kit'),async id=>{try{await audio.unlock();audio.hit(id,audio.context.currentTime+.005);kit.flash(id);if(!frameId)renderFrame();}catch(e){toast(e.message);}});
-function stop(){transport.stop();updatePlayButton();renderFrame();}
-function pause(message){transport.pause();updatePlayButton();renderFrame();if(message)toast(message);}
-function updatePlayButton(){const playing=!!transport.session;$('play-label').textContent=playing?'Pausar':'Reproducir';$('play-symbol').textContent=playing?'Ⅱ':'▶';$('play-button').setAttribute('aria-label',playing?'Pausar ejercicio':'Reproducir ejercicio');}
+function applyUpdateWhenIdle(){if(reloadPending&&!transport.session&&!busy&&!focusMode.active&&!$('import-dialog').open&&!$('help-dialog').open)location.reload();}
+function stop(){transport.stop();updatePlayButton();renderFrame();applyUpdateWhenIdle();}
+function pause(message){transport.pause();updatePlayButton();renderFrame();if(message)toast(message);applyUpdateWhenIdle();}
+function updatePlayButton(){const playing=!!transport.session;$('focus-play').textContent=playing?'Pausar':'Reproducir';$('focus-play').disabled=busy;$('play-label').textContent=playing?'Pausar':'Reproducir';$('play-symbol').textContent=playing?'Ⅱ':'▶';$('play-button').setAttribute('aria-label',playing?'Pausar ejercicio':'Reproducir ejercicio');}
 function metadata(ex){const bpm=Math.round(60e6/ex.tempoMap[0].us);return `${ex.bars} ${ex.bars===1?'compás':'compases'} · ${ex.signature.numerator}/${ex.signature.denominator} · ${bpm} BPM${ex.tempoMap.length>1?' variable':''}`;}
 function renderLibrary(){
   $('exercise-list').replaceChildren();$('exercise-count').textContent=String(exercises.length).padStart(2,'0');
   exercises.forEach((ex,index)=>{
     const btn=document.createElement('button');btn.className='exercise-card';btn.setAttribute('aria-pressed',String(ex.id===current?.id));
+    const preset=ex.bundled?PRESETS.find(p=>p.id===ex.id):null;
+    if(preset){btn.style.setProperty('--card-accent',preset.accent);btn.dataset.persona=preset.persona;}
     const number=document.createElement('span');number.className='exercise-number';number.textContent=String(index+1).padStart(2,'0');
     const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');
-    title.textContent=ex.title;meta.textContent=metadata(ex);copy.append(title,meta);
+    title.textContent=ex.title;meta.textContent=(preset?preset.persona.toUpperCase()+' · ':'')+metadata(ex);copy.append(title,meta);
     const arrow=document.createElement('span');arrow.className='exercise-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
     btn.append(number,copy,arrow);btn.addEventListener('click',()=>select(ex));$('exercise-list').append(btn);
   });
 }
 function select(ex){
   stop();current=ex;events=compileExercise(ex);
+  const preset=ex.bundled?PRESETS.find(p=>p.id===ex.id):null;
+  document.documentElement.style.setProperty('--accent',preset?.accent||'#b59aff');
+  $('focus-title').textContent=ex.title;
   enabled=new Set(events.map(e=>e.instrument));
   $('exercise-title').textContent=ex.title;$('exercise-detail').textContent=metadata(ex);
   $('exercise-kind').textContent=ex.bundled?'EJERCICIO INCLUIDO · ORIGINAL PULSO':'TU EJERCICIO · MIDI IMPORTADO';
@@ -61,7 +70,7 @@ function updateSettings(){
   $('lookahead').value=preferences.lookahead;$('lookahead-value').textContent=`${preferences.lookahead.toFixed(1).replace('.',',')} s`;
   $('volume').value=preferences.volume;audio.setVolume(preferences.volume/100);
   $('visual-offset').value=preferences.visualOffset;$('visual-offset-value').textContent=`${preferences.visualOffset>0?'+':''}${preferences.visualOffset} ms`;
-  $('count-in').checked=preferences.countIn;$('loop').checked=preferences.loop;$('quiet-motion').checked=preferences.quiet;
+  $('auto-focus').checked=preferences.autoFocus;$('count-in').checked=preferences.countIn;$('loop').checked=preferences.loop;$('quiet-motion').checked=preferences.quiet;
   if(current){const bpm=Math.round(60e6/current.tempoMap[0].us*preferences.speed/100);$('tempo-value').textContent=`${bpm} BPM${current.tempoMap.length>1?' variable':''}`;}
 }
 function timeLabel(seconds){seconds=Math.max(0,Math.floor(seconds));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;}
@@ -70,7 +79,8 @@ function renderFrame(){
   const state=transport.state;
   let hits=[],now=audio.context?.currentTime||0;
   const visualNow=now+preferences.visualOffset/1000;
-  if(transport.session) hits=eventsInWindow(events,transport.session,visualNow-.13,visualNow+preferences.lookahead).filter(e=>enabled.has(e.instrument));
+  if(transport.session) hits=eventsInWindow(events,transport.session,visualNow-.19,visualNow+preferences.lookahead).filter(e=>enabled.has(e.instrument));
+  kit.setPortrait(focusMode.active&&innerWidth<600&&innerHeight>innerWidth);
   kit.render(hits,visualNow,preferences.lookahead,enabled,preferences.quiet);
   $('countdown').hidden=!state?.counting;
   if(state?.counting){const beat=transport.countClicks.filter(c=>c.at<=now).at(-1);$('count-number').textContent=String(beat?.number??4);}
@@ -97,17 +107,22 @@ $('play-button').addEventListener('click',async()=>{
   try{
     const r=region();const tick=secondsToTicks(current,r.start+transport.offset);
     const tempo=[...current.tempoMap].reverse().find(t=>t.tick<=tick)||current.tempoMap[0];
-    await transport.play({events,...r,rate:preferences.speed/100,loop:preferences.loop,countIn:preferences.countIn,
+    const starting=transport.play({events,...r,rate:preferences.speed/100,loop:preferences.loop,countIn:preferences.countIn,
       beatSeconds:tempo.us/1e6*4/current.signature.denominator,enabled});
+    if(preferences.autoFocus)focusMode.enter();
+    await starting;
     audio.context.onstatechange=()=>{if(audio.context.state!=='running'&&transport.session)pause('Audio interrumpido. Pulsa Reproducir para continuar.');};
     updatePlayButton();renderFrame();
-  }catch(e){toast(e.message);}finally{busy=false;$('play-button').disabled=false;}
+  }catch(e){focusMode.exit();toast(e.message);}finally{busy=false;$('play-button').disabled=false;updatePlayButton();applyUpdateWhenIdle();}
 });
 $('restart-button').addEventListener('click',stop);
+$('focus-play').addEventListener('click',()=>$('play-button').click());
+$('focus-restart').addEventListener('click',stop);
+$('exit-focus').addEventListener('click',()=>focusMode.exit());
 for(const [id,key] of [['speed','speed'],['lookahead','lookahead'],['volume','volume'],['visual-offset','visualOffset']]){
   $(id).addEventListener('input',()=>{if(key==='speed'&&transport.session)pause('Velocidad actualizada. Pulsa Reproducir para continuar.');preferences[key]=Number($(id).value);updateSettings();persistPreferences();renderFrame();});
 }
-for(const [id,key] of [['loop','loop'],['count-in','countIn'],['quiet-motion','quiet']]){
+for(const [id,key] of [['auto-focus','autoFocus'],['loop','loop'],['count-in','countIn'],['quiet-motion','quiet']]){
   $(id).addEventListener('change',()=>{if(key==='loop'&&transport.session)pause();preferences[key]=$(id).checked;persistPreferences();renderFrame();});
 }
 for(const id of ['from-bar','to-bar'])$(id).addEventListener('change',()=>{
@@ -157,10 +172,16 @@ $('delete-button').addEventListener('click',async()=>{
   try{await deleteExercise(editingId);exercises=exercises.filter(e=>e.id!==editingId);$('import-dialog').close();select(exercises[0]);toast('Ejercicio eliminado.');}catch{toast('No se pudo eliminar el ejercicio.');}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(transport.session||busy))pause('Práctica pausada al salir de la app.');});
+window.addEventListener('resize',()=>renderFrame());
 window.addEventListener('pagehide',()=>transport.pause());
 async function registerOffline(){
   if(!('serviceWorker'in navigator)){ $('offline-status').textContent='Navegador sin modo offline';return; }
   try{
+    let hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      if(!hadController){hadController=true;return;}
+      reloadPending=true;applyUpdateWhenIdle();
+    });
     await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;
     $('offline-status').textContent='Disponible sin conexión';
   }catch{$('offline-status').textContent='Modo online';}
@@ -168,8 +189,8 @@ async function registerOffline(){
 async function init(){
   updateSettings();
   try{exercises=await loadExercises();}catch{toast('No se pudo acceder al almacenamiento. Puedes probar los ejercicios incluidos, pero no guardar importaciones.');}
-  const demos=[['demo-pulse','Primer pulso','01-primer-pulso.mid'],['demo-rock','Rock, paso a paso','02-rock.mid'],['demo-eighths','Charles en octavos','03-octavos.mid']];
-  for(const [id,title,file]of demos){if(exercises.some(e=>e.id===id))continue;
+  exercises=exercises.map(upgradePreset);
+  for(const preset of PRESETS){const {id,title,file}=preset;if(exercises.some(e=>e.id===id))continue;
     try{const response=await fetch(`./exercises/${file}`);if(!response.ok)throw Error('No se pudo cargar el ejercicio');const ex={...parseMidi(await response.arrayBuffer(),title),id,bundled:true};exercises.push(ex);}
     catch{toast('Falta un ejercicio incluido. Recarga cuando tengas conexión.');}
   }

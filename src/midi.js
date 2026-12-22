@@ -1,13 +1,13 @@
 /** Strict, bounded Standard MIDI File reader. Formats 0/1 and PPQN only. */
 export const INSTRUMENTS = [
-  { id: 'kick', label: 'Bombo', short: 'BO', color: '#f5a46d' },
-  { id: 'snare', label: 'Caja', short: 'CA', color: '#f2ce75' },
-  { id: 'hihat', label: 'Charles', short: 'CH', color: '#88d5b5' },
-  { id: 'tom1', label: 'Tom alto', short: 'T1', color: '#a5baf7' },
-  { id: 'tom2', label: 'Tom medio', short: 'T2', color: '#c4a4e8' },
-  { id: 'floor', label: 'Tom base', short: 'TB', color: '#e8a4bd' },
-  { id: 'crash', label: 'Crash', short: 'CR', color: '#e4dfae' },
-  { id: 'ride', label: 'Ride', short: 'RI', color: '#9dcfdc' },
+  { id: 'kick', label: 'Bombo', short: 'BO', color: '#ffd96b' },
+  { id: 'snare', label: 'Caja', short: 'CA', color: '#ff84ce' },
+  { id: 'hihat', label: 'Charles', short: 'CH', color: '#64eed6' },
+  { id: 'tom1', label: 'Tom alto', short: 'T1', color: '#adadff' },
+  { id: 'tom2', label: 'Tom medio', short: 'T2', color: '#d99aff' },
+  { id: 'floor', label: 'Tom base', short: 'TB', color: '#ffab7b' },
+  { id: 'crash', label: 'Crash', short: 'CR', color: '#eaff92' },
+  { id: 'ride', label: 'Ride', short: 'RI', color: '#81dfff' },
 ];
 const ids = new Set(INSTRUMENTS.map(x => x.id));
 export function gmInstrument(note) {
