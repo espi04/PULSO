@@ -28,19 +28,41 @@ export function planSticking(events, lead = 'right') {
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
-/** Sample two clock-bound strokes. At event time the tip is exactly on its target. */
+/** Remember only the most recent stroke of each hand, even in long silences. */
+export function createStickMemory() {
+  const latest=new Map();
+  return {
+    reset(){latest.clear();},
+    sample(events,now){
+      for(const [limb,event] of latest)if(event.at>now)latest.delete(limb);
+      for(const event of events){
+        if(!['left','right'].includes(event.limb)||event.at>now)continue;
+        if(!latest.has(event.limb)||latest.get(event.limb).at<event.at)latest.set(event.limb,event);
+      }
+      const history=[...latest.values()].filter(old=>!events.some(e=>e.limb===old.limb&&e.at===old.at));
+      return [...history,...events].sort((a,b)=>a.at-b.at);
+    },
+  };
+}
+/** Stay beside the last pad. Only transfer when a different pad is due soon. */
 export function stickPose(events, limb, now, targetFor, rest, quiet=false) {
   const assigned=events.filter(e=>e.limb===limb);
   const previous=assigned.filter(e=>e.at<=now).at(-1);
   const next=assigned.find(e=>e.at>now);
-  if(quiet){const e=previous&&now-previous.at<.18?previous:next;return {...(e?targetFor(e.instrument):rest),instrument:e?.instrument||null,striking:!!previous&&now-previous.at<.18};}
-  if(previous&&now-previous.at<.08){const t=(now-previous.at)/.08;const p=targetFor(previous.instrument);return {...p,y:p.y-Math.sin(t*Math.PI)*24,instrument:previous.instrument,striking:true};}
-  if(next&&next.at-now<=.6){
-    const start=previous&&next.at-previous.at<=.68?targetFor(previous.instrument):rest;
-    const startAt=previous&&next.at-previous.at<=.68?previous.at+.08:next.at-.6;
-    const t=clamp((now-startAt)/Math.max(.01,next.at-startAt));const p=mix(start,targetFor(next.instrument),smooth(t));
-    return {...p,y:p.y-Math.sin(t*Math.PI)*65,instrument:next.instrument,striking:false};
+  const age=previous?now-previous.at:Infinity;
+  const hover=p=>({...p,y:p.y-8});
+  if(quiet){const e=previous||next;return {...(e?targetFor(e.instrument):rest),instrument:e?.instrument||rest.instrument||null,striking:age<.1};}
+  if(previous&&age<.1){const p=targetFor(previous.instrument);return {...p,y:p.y-8*smooth(age/.1),instrument:previous.instrument,striking:true};}
+  if(next&&next.at-now<=.25){
+    const destination=hover(targetFor(next.instrument));
+    const start=previous?hover(targetFor(previous.instrument)):destination;
+    const t=smooth(1-(next.at-now)/.25);
+    const p=mix(start,destination,t);
+    // Small dip into the surface, without a large preparatory arc.
+    const dip=8*(1-smooth((next.at-now)/.08));
+    return {...p,y:p.y+dip,instrument:next.instrument,striking:false};
   }
-  if(previous&&now-previous.at<.6){const t=smooth((now-previous.at-.08)/.52);const p=mix(targetFor(previous.instrument),rest,t);return {...p,instrument:null,striking:false};}
-  return {...rest,instrument:null,striking:false};
+  if(previous)return {...hover(targetFor(previous.instrument)),instrument:previous.instrument,striking:false};
+  if(next)return {...hover(targetFor(next.instrument)),instrument:next.instrument,striking:false};
+  return {...rest,instrument:rest.instrument||null,striking:false};
 }

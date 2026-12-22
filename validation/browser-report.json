@@ -1,5 +1,5 @@
 {
-  "checks_passed": 41,
+  "checks_passed": 45,
   "checks": [
     "webkit: three original exercises and eight playable pads",
     "webkit: service worker installs under a repository subpath",
@@ -29,6 +29,10 @@
     "webkit: offline reload, persisted MIDI and playback work",
     "webkit: imported exercise can be deleted",
     "webkit: no uncaught JavaScript errors",
+    "webkit: sticks hold the last drum during a long silence",
+    "webkit: pause preserves the held drum positions",
+    "webkit: both sticks use the same neutral palette",
+    "webkit: neutral hand legends match",
     "webkit/iphone: no page-level horizontal overflow",
     "webkit/iphone: focused stage fits the viewport",
     "webkit/iphone: touch layout, playback and help work",

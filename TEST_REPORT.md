@@ -1,5 +1,16 @@
 # Verificación de Pulso
 
+## V2.1.1 · Baquetas estables y neutras — 22 de diciembre de 2026
+
+- **41 pruebas unitarias aprobadas**. Se comprueba que las baquetas permanezcan junto al último instrumento incluso a los 300 segundos, sin regresar al centro.
+- Golpes repetidos en un mismo elemento: coordenada horizontal fija y recorrido vertical limitado a 8 unidades SVG.
+- Cambio directo de elemento solo en los últimos 250 ms; la punta mantiene el contacto exacto en el instante del golpe.
+- Memoria limitada a un evento por mano para conservar la posición fuera de la ventana visual y durante pausas. Reinicio explícito al reiniciar o cambiar el ejercicio.
+- **45 comprobaciones en WebKit aprobadas**, incluidas pruebas de navegador añadidas: ejercicio con silencio largo, posición estable entre fotogramas, posición conservada al pausar y paleta neutra igual para ambas manos y leyendas.
+
+El informe de navegador actualizado está en `validation/`. Las pruebas de ambas familias de navegador se vuelven a ejecutar en GitHub antes de publicar.
+
+
 ## V2.1 · Baquetas — 22 de diciembre de 2026
 
 - **37 pruebas unitarias aprobadas**: incluye manos simultáneas, alternancia de redobles, mano guía invertida, bombo con pie, capas duplicadas y detección de patrones con más de dos elementos de mano simultáneos.

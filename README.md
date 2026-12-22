@@ -1,12 +1,12 @@
 # Pulso · Batería paso a paso
 
-V2.1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
+V2.1.1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
 
 Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
 
 ## Qué incluye
 
-- Dos baquetas grandes sincronizadas con el reloj de audio: I/turquesa para izquierda y D/rosa para derecha, con preparación, contacto y rebote.
+- Dos baquetas grandes sincronizadas con el reloj de audio: I para izquierda y D para derecha, ambas de color neutro marfil/gris. Cada baqueta espera cerca del último instrumento tocado, con un golpe corto y sin regresar al centro.
 - Guía visual de pedal para el bombo, sin asignarlo a una baqueta.
 - Manos sugeridas con mano guía configurable, alternancia de redobles en un mismo elemento y coordinación de golpes simultáneos.
 - Opción de ocultar baquetas y pedal; el modo de movimiento reducido usa posiciones estáticas.
@@ -84,7 +84,7 @@ Puedes descargar ejercicios desde [Groove Monkee](https://groovemonkee.com/pages
 
 Las baquetas son una propuesta de ejecución, no una transcripción de las manos de un baterista: un MIDI estándar no las indica. Por defecto el charles/ride usan la mano guía y la caja la contraria. Un redoble rápido en un mismo tambor alterna manos. Dos elementos simultáneos se asignan a manos distintas; el bombo siempre se representa con un pie. Cambia la mano guía a Izquierda en ajustes para invertir la propuesta.
 
-La animación y el sonido usan el mismo reloj. La punta de la baqueta llega al elemento en el instante programado, se prepara antes y rebota después. Las etiquetas I/D y el icono del pie acompañan al color. Las asignaciones se recalculan al silenciar instrumentos. Las capas MIDI que coinciden en el mismo elemento se representan con un solo golpe visual, conservando el audio original. Si coinciden más de dos elementos de mano, los adicionales conservan su iluminación y aparece una indicación para simplificar; no se dibujan manos adicionales.
+La animación y el sonido usan el mismo reloj. La punta de la baqueta llega al elemento en el instante programado, permanece cerca del último elemento tocado entre golpes. Un descenso y recuperación de solo 8 unidades SVG marca el contacto; cambia directamente de elemento únicamente en los últimos 250 ms antes de necesitarlo. Las etiquetas I/D distinguen las baquetas neutras. La posición se conserva también durante silencios largos y pausas, y se reinicia al reiniciar o cambiar de ejercicio. Las asignaciones se recalculan al silenciar instrumentos. Las capas MIDI que coinciden en el mismo elemento se representan con un solo golpe visual, conservando el audio original. Si coinciden más de dos elementos de mano, los adicionales conservan su iluminación y aparece una indicación para simplificar; no se dibujan manos adicionales.
 
 ## Pantalla de práctica
 

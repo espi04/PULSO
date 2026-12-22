@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.1.1 — 2026-12-22
+
+- Baquetas y leyendas I/D en tonos neutros iguales, distintos de los colores de los instrumentos.
+- Eliminado el retorno al centro: cada mano conserva el último instrumento tocado durante silencios y pausas.
+- Golpe vertical reducido a 8 unidades SVG y cambio directo de elemento solo cuando el siguiente golpe lo requiere.
+- Memoria visual limitada a un golpe por mano, independiente de la ventana de eventos y adaptable al giro del teléfono.
+- Pruebas de permanencia, pausas, color neutro, cambios de elemento y reinicio.
+
+
 ## 2.1.0 — 2026-12-22
 
 - Dos baquetas animadas con I/D, colores distintos y preparación/contacto/rebote al ritmo del ejercicio.

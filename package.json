@@ -1,6 +1,6 @@
 {
   "name": "pulso-drums",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "type": "module",
   "description": "Ejercicios MIDI de batería con guía visual para iPhone y iPad",

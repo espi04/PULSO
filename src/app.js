@@ -23,7 +23,7 @@ const focusMode=createFocusMode(document.querySelector('.practice'),{onExit:()=>
 const transport=new Transport(audio,()=>{updatePlayButton();renderFrame();});
 const kit=createKit($('drum-kit'),async id=>{try{await audio.unlock();audio.hit(id,audio.context.currentTime+.005);kit.flash(id);if(!frameId)renderFrame();}catch(e){toast(e.message);}});
 function applyUpdateWhenIdle(){if(reloadPending&&!transport.session&&!busy&&!focusMode.active&&!$('import-dialog').open&&!$('help-dialog').open)location.reload();}
-function stop(){transport.stop();updatePlayButton();renderFrame();applyUpdateWhenIdle();}
+function stop(){transport.stop();kit.resetSticks(visualEvents);updatePlayButton();renderFrame();applyUpdateWhenIdle();}
 function pause(message){transport.pause();updatePlayButton();renderFrame();if(message)toast(message);applyUpdateWhenIdle();}
 function updatePlayButton(){const playing=!!transport.session;$('focus-play').textContent=playing?'Pausar':'Reproducir';$('focus-play').disabled=busy;$('play-label').textContent=playing?'Pausar':'Reproducir';$('play-symbol').textContent=playing?'Ⅱ':'▶';$('play-button').setAttribute('aria-label',playing?'Pausar ejercicio':'Reproducir ejercicio');}
 function metadata(ex){const bpm=Math.round(60e6/ex.tempoMap[0].us);return `${ex.bars} ${ex.bars===1?'compás':'compases'} · ${ex.signature.numerator}/${ex.signature.denominator} · ${bpm} BPM${ex.tempoMap.length>1?' variable':''}`;}
@@ -56,7 +56,7 @@ function select(ex){
   renderLibrary();renderToggles();updateSettings();renderFrame();
 }
 function updateSticking(){
-  const plan=planSticking(events.filter(e=>enabled.has(e.instrument)),preferences.lead);visualEvents=plan.events;
+  const plan=planSticking(events.filter(e=>enabled.has(e.instrument)),preferences.lead);visualEvents=plan.events;kit.resetSticks(visualEvents);
   $('sticking-note').hidden=!plan.conflicts;
   $('sticking-note').textContent=plan.conflicts?'Algunos momentos necesitan más de dos manos. Silencia un instrumento para simplificar la guía.':'';
 }

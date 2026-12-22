@@ -1,5 +1,5 @@
 import { INSTRUMENTS } from './midi.js';
-import { stickPose } from './sticking.js';
+import { stickPose, createStickMemory } from './sticking.js';
 const NS = 'http://www.w3.org/2000/svg';
 const layout = {
   crash: { x: 180, y: 120, r: 79, type: 'cymbal', entry: [55, 30] },
@@ -61,9 +61,15 @@ export function createKit(svg, onHit) {
   el('path',{d:'M-24-26 Q0-38 24-26 L30 37 Q0 50-30 37 Z',class:'pedal-base'},pedal);
   el('path',{d:'M-15-23 Q0-38 15-23 L18 9 Q18 18 10 18 L-10 18 Q-18 18-18 9 Z',class:'shoe-icon'},pedal);
   const footLabel=el('text',{y:35,'text-anchor':'middle',class:'foot-label'},pedal);footLabel.textContent='PIE';
+  const stickMemory=createStickMemory();
+  let initialHands={};
   let portrait = false;
   const portraitPositions = {crash:[145,120],ride:[555,120],tom1:[260,280],tom2:[440,280],hihat:[105,430],snare:[285,490],floor:[555,480],kick:[395,700]};
   return {
+    resetSticks(initialEvents=[]){
+      stickMemory.reset();
+      initialHands=Object.fromEntries(['left','right'].map(limb=>[limb,initialEvents.find(e=>e.limb===limb)?.instrument]));
+    },
     setPortrait(value) {
       if(value===portrait)return;
       portrait=value;
@@ -75,13 +81,15 @@ export function createKit(svg, onHit) {
     },
     flash(id){pads[id].manualUntil=performance.now()+140;},
     render(events, now, ahead, enabled, quiet, showSticks=true) {
+      const remembered=stickMemory.sample(events,now);
       overlay.style.display=showSticks?'':'none';
       if(showSticks){
         const center=id=>portrait?{x:portraitPositions[id][0],y:portraitPositions[id][1]}:layout[id];
         const target=id=>{const p=center(id);return {x:p.x,y:p.y-34};};
         for(const limb of ['left','right']){
-          const rest=portrait?{x:limb==='left'?170:530,y:610}:{x:limb==='left'?260:730,y:400};
-          const pose=stickPose(events,limb,now,target,rest,quiet),g=sticks[limb];
+          const seed=initialHands[limb];
+          const rest=seed?{...target(seed),y:target(seed).y-8,instrument:seed}:(portrait?{x:limb==='left'?170:530,y:610}:{x:limb==='left'?260:730,y:400});
+          const pose=stickPose(remembered,limb,now,target,rest,quiet),g=sticks[limb];
           g.setAttribute('transform',`translate(${pose.x} ${pose.y}) rotate(${limb==='left'?30:-30})`);
           g.setAttribute('data-target',pose.instrument||'rest');g.classList.toggle('is-striking',pose.striking);
         }
