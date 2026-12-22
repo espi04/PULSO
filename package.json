@@ -1,0 +1,17 @@
+{
+  "name": "pulso-drums",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ejercicios MIDI de batería con guía visual para iPhone y iPad",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs",
+    "fixtures": "node scripts/make-exercises.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

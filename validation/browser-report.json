@@ -1,0 +1,30 @@
+{
+  "checks_passed": 25,
+  "checks": [
+    "webkit: three original exercises and eight playable pads",
+    "webkit: service worker installs under a repository subpath",
+    "webkit: user gesture starts real audio and a count-in",
+    "webkit: several upcoming hits visible on the same drum",
+    "webkit: audio scheduled in future with simultaneous hits",
+    "webkit: pause holds position",
+    "webkit: tempo changes, resume and instrument muting work",
+    "webkit: fragment starts at the selected bar",
+    "webkit: selected fragment loops without leaving its bar",
+    "webkit: one-shot ends automatically",
+    "webkit: MIDI import, mapping review and save",
+    "webkit: exercises and preferences persist after reload",
+    "webkit: custom note-to-pad remapping applies",
+    "webkit: empty mapping is blocked",
+    "webkit: malformed MIDI reports an error without changing the exercise",
+    "webkit: quiet visual mode has no moving dots",
+    "webkit: offline reload, persisted MIDI and playback work",
+    "webkit: imported exercise can be deleted",
+    "webkit: no uncaught JavaScript errors",
+    "webkit/iphone: no page-level horizontal overflow",
+    "webkit/iphone: touch layout, playback and help work",
+    "webkit/iphone-se: no page-level horizontal overflow",
+    "webkit/iphone-se: touch layout, playback and help work",
+    "webkit/ipad: no page-level horizontal overflow",
+    "webkit/ipad: touch layout, playback and help work"
+  ]
+}

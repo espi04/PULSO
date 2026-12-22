@@ -1,0 +1,46 @@
+# Verificación de Pulso V1
+
+Fecha: 22 de diciembre de 2026.
+
+## Resultado
+
+- **26 pruebas unitarias: aprobadas.**
+- **25 comprobaciones de integración en WebKit: aprobadas.**
+- Sintaxis JavaScript, referencias DOM, manifest y existencia de recursos offline: correctos.
+- Build estático para publicar en una subcarpeta como GitHub Pages: generado y comprobado en navegador.
+
+## Qué se probó
+
+| Área | Comprobaciones |
+|---|---|
+| MIDI | Formatos 0/1; canal de percusión y ejercicios en otro canal; running status; velocidad cero; conservación de intensidad y golpes simultáneos; cambios de tempo; compás 6/8; final de compás; asignaciones personalizadas |
+| Archivos no admitidos | Truncamiento en cada posición de un archivo válido; VLQ y bytes inválidos; tempo cero; tipo 2; SMPTE; cambios de compás; archivo sin notas; límites de tamaño y duración |
+| Tiempo | Pausa/reanudación; velocidad; bucle; región por compases; ventanas contiguas sin duplicados; reproducción única; 100 000 ciclos calculados sin deriva acumulada |
+| Motor de audio | Programación simultánea; no duplicar ventanas; silenciar instrumentos; cancelar sonidos al pausar; terminar una sola vez; cancelar un inicio pendiente mientras se desbloquea el audio |
+| Navegador real | Audio Web Audio activado por gesto, cuenta atrás, sonidos simultáneos programados a la misma hora, varios puntos en el mismo instrumento, importación y revisión de mapeo, persistencia tras recargar, correcciones de mapeo, errores visibles y eliminación |
+| Offline | Service worker instalado bajo subcarpeta; servidor local apagado; recarga completa; ejercicios importados recuperados desde IndexedDB; reproducción sin servidor |
+| Interfaz | Vista de ordenador 1440 × 1000, tamaños táctiles 390 × 844, 375 × 667 y 1024 × 768; sin desbordamiento horizontal de página; reproducción y ayuda; sin errores JavaScript no capturados |
+
+Las pruebas de audio en navegador observan las llamadas originales a Web Audio y las dejan ejecutarse; no sustituyen el motor por un reproductor ficticio. Las pruebas unitarias del transporte sí usan un reloj controlado para comprobar casos límite.
+
+## Entorno y límites de la verificación
+
+- Node.js 24.24.0, Python 3.12.16 y Playwright 1.62.0.
+- WebKit 26.5 headless sobre Linux. Es el motor de Safari, pero **no equivale a probar un iPhone o iPad físico**.
+- El runtime de WebKit funcionó con el backend headless WPE; se omitió la comprobación de dependencias GTK de la variante gráfica mediante `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1`. No se cambió ni simuló el comportamiento de la app.
+- La emulación «offline» de Playwright/WebKit bloqueaba la carga antes de llegar al service worker. Por eso la comprobación offline se hizo apagando el servidor real, recargando y reproduciendo desde caché. El test automatizado conserva este procedimiento.
+- Chromium no se ejecutó localmente: su descarga no estaba disponible en esta máquina. El workflow de GitHub incluye Chromium y WebKit para verificar ambos allí.
+- No se midió acústicamente la latencia de altavoces, Bluetooth o pantallas físicas. Los tiempos se comprobaron en el reloj de audio; queda por ajustar el desfase en el dispositivo final si hace falta.
+- Los MIDI utilizados en esta entrega son ejercicios originales y fixtures de prueba. No se descargó ni redistribuyó ningún paquete de Groove Monkee. Su compatibilidad general se cubre mediante MIDI estándar y mapeo editable; un pack concreto debe probarse al importarlo.
+- No se ha ejecutado todavía el workflow en un repositorio remoto ni se ha publicado una URL.
+
+## Comprobación breve en tu iPhone/iPad
+
+1. Publica el proyecto en GitHub Pages y abre la URL HTTPS en Safari.
+2. Añádelo a la pantalla de inicio y espera «Disponible sin conexión».
+3. Prueba Primer pulso y Rock: verifica sonido, luz, pausa y velocidad.
+4. Importa un MIDI que utilices, revisa las notas y recarga para comprobar que se conserva.
+5. Activa modo avión, abre de nuevo y reproduce.
+6. Ajusta la anticipación y el desfase visual según el dispositivo y la persona que practique.
+
+Los logs de las pruebas están en `validation/`. Las capturas usadas para inspección local no se incluyen en el repositorio.

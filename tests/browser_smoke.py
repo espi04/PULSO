@@ -1,0 +1,202 @@
+"""Real browser integration checks. No browser APIs or app behavior are mocked.
+Run: python tests/browser_smoke.py --browsers webkit chromium --root dist
+Requires: pip install -r tests/requirements.txt; python -m playwright install --with-deps webkit chromium
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import time
+from playwright.sync_api import sync_playwright, expect
+
+PROJECT = Path(__file__).resolve().parents[1]
+RESULTS = PROJECT / 'test-results'
+RESULTS.mkdir(exist_ok=True)
+REPORT = []
+
+def check(name, condition=True):
+    if not condition:
+        raise AssertionError(name)
+    REPORT.append(name)
+    print('PASS', name, flush=True)
+
+def slider(page, selector, value):
+    page.locator(selector).evaluate('(el, value) => { el.value = value; el.dispatchEvent(new Event("input", {bubbles:true})); }', str(value))
+
+def import_file(page, path, title):
+    page.locator('#midi-file').set_input_files(str(path))
+    expect(page.locator('#import-dialog')).to_be_visible()
+    page.locator('#import-name').fill(title)
+    page.locator('#save-import').click()
+    expect(page.locator('#import-dialog')).not_to_be_visible()
+    expect(page.locator('#exercise-title')).to_have_text(title)
+
+def run_browser(p, browser_name, url, set_server_online):
+    browser = getattr(p, browser_name).launch(headless=True)
+    context = browser.new_context(viewport={'width':1440,'height':1000})
+    # Observe the actual Web Audio calls; original methods remain in place.
+    context.add_init_script('''
+      window.__audioStarts = [];
+      for (const prototype of [window.AudioScheduledSourceNode?.prototype, window.AudioBufferSourceNode?.prototype]) {
+        if (!prototype || !Object.hasOwn(prototype, 'start')) continue;
+        const original = prototype.start;
+        prototype.start = function(at, ...args) {
+          window.__audioStarts.push({at, now:this.context.currentTime});
+          return original.call(this, at, ...args);
+        };
+      }
+    ''')
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(url)
+    expect(page.locator('.exercise-card')).to_have_count(3)
+    check(f'{browser_name}: three original exercises and eight playable pads', page.locator('.drum').count()==8)
+    expect(page.locator('#offline-status')).to_have_text('Disponible sin conexión')
+    page.wait_for_function('navigator.serviceWorker.controller !== null')
+    check(f'{browser_name}: service worker installs under a repository subpath')
+    page.locator('.exercise-card').nth(2).click()
+    expect(page.locator('#exercise-title')).to_have_text('Charles en octavos')
+    page.locator('#play-button').click()
+    expect(page.locator('#countdown')).to_be_visible()
+    time.sleep(.3)
+    expect(page.locator('#count-number')).to_have_text('4')
+    check(f'{browser_name}: user gesture starts real audio and a count-in')
+    expect(page.locator('#playback-status')).to_have_text('Sigue tu ritmo', timeout=8000)
+    page.wait_for_function('document.querySelectorAll("[data-instrument=hihat] .cue-dot").length >= 2')
+    check(f'{browser_name}: several upcoming hits visible on the same drum')
+    page.wait_for_function('window.__audioStarts.length > 8')
+    starts=page.evaluate('window.__audioStarts')
+    check(f'{browser_name}: audio scheduled in future with simultaneous hits', any(abs(a['at']-b['at'])<1e-8 for i,a in enumerate(starts) for b in starts[i+1:]) and all(x['at']>=x['now']-.03 for x in starts))
+    page.screenshot(path=str(RESULTS / f'{browser_name}-desktop.png'),full_page=True)
+    page.locator('#play-button').click()
+    expect(page.locator('#play-label')).to_have_text('Reproducir')
+    position=page.locator('#elapsed').inner_text()
+    time.sleep(.25)
+    check(f'{browser_name}: pause holds position', page.locator('#elapsed').inner_text()==position)
+    page.locator('.more-settings summary').click()
+    page.locator('#count-in').uncheck()
+    slider(page, '#speed', 50)
+    expect(page.locator('#speed-value')).to_have_text('50%')
+    page.locator('#play-button').click()
+    expect(page.locator('#playback-status')).to_have_text('Sigue tu ritmo')
+    page.locator('.instrument-chip[data-instrument=hihat]').click()
+    expect(page.locator('#play-label')).to_have_text('Reproducir')
+    expect(page.locator('.instrument-chip[data-instrument=hihat]')).to_have_attribute('aria-pressed','false')
+    check(f'{browser_name}: tempo changes, resume and instrument muting work')
+    page.locator('#from-bar').select_option('2')
+    page.locator('#to-bar').select_option('2')
+    expect(page.locator('#bar-position')).to_have_text('Compás 2 / 4')
+    check(f'{browser_name}: fragment starts at the selected bar')
+    # Fast one-bar loop, observed longer than one full iteration.
+    slider(page,'#speed',150)
+    page.locator('#play-button').click()
+    time.sleep(2.5)
+    expect(page.locator('#play-label')).to_have_text('Pausar')
+    expect(page.locator('#bar-position')).to_have_text('Compás 2 / 4')
+    check(f'{browser_name}: selected fragment loops without leaving its bar')
+    page.locator('#restart-button').click()
+    page.locator('#loop').uncheck()
+    page.locator('#play-button').click()
+    expect(page.locator('#play-label')).to_have_text('Reproducir',timeout=5000)
+    check(f'{browser_name}: one-shot ends automatically')
+    # Restore broader selection for subsequent tests.
+    page.locator('#from-bar').select_option('1')
+    page.locator('#to-bar').select_option('4')
+    import_file(page,PROJECT/'exercises/02-rock.mid','Mi ejercicio importado')
+    expect(page.locator('.exercise-card')).to_have_count(4)
+    check(f'{browser_name}: MIDI import, mapping review and save')
+    page.reload()
+    page.locator('.exercise-card').filter(has_text='Mi ejercicio importado').click()
+    expect(page.locator('#exercise-title')).to_have_text('Mi ejercicio importado')
+    expect(page.locator('#speed')).to_have_value('150')
+    check(f'{browser_name}: exercises and preferences persist after reload')
+    page.locator('#edit-button').click()
+    page.locator('#map-42').select_option('ride')
+    page.locator('#save-import').click()
+    expect(page.locator('.instrument-chip[data-instrument=ride]')).to_be_visible()
+    expect(page.locator('.instrument-chip[data-instrument=hihat]')).to_have_count(0)
+    check(f'{browser_name}: custom note-to-pad remapping applies')
+    page.locator('#edit-button').click()
+    for select in page.locator('#mapping-list select').all():
+        select.select_option('')
+    page.locator('#save-import').click()
+    expect(page.locator('#import-error')).to_contain_text('al menos una nota')
+    check(f'{browser_name}: empty mapping is blocked')
+    page.get_by_role('button',name='Cerrar',exact=True).click()
+    page.locator('#midi-file').set_input_files({'name':'corrupto.mid','mimeType':'audio/midi','buffer':b'not a midi file'})
+    expect(page.locator('#toast')).to_contain_text('MIDI')
+    expect(page.locator('#import-dialog')).not_to_be_visible()
+    check(f'{browser_name}: malformed MIDI reports an error without changing the exercise')
+    # Accessibility option.
+    page.locator('.more-settings summary').click()
+    page.locator('#count-in').uncheck()
+    page.locator('#quiet-motion').check()
+    page.locator('#loop').check()
+    page.locator('#play-button').click()
+    expect(page.locator('#playback-status')).to_have_text('Sigue tu ritmo')
+    check(f'{browser_name}: quiet visual mode has no moving dots',page.locator('.cue-dot').count()==0)
+    page.locator('#play-button').click()
+    page.locator('#quiet-motion').uncheck()
+    # Stop the real server: WebKit offline emulation blocks service-worker
+    # dispatch itself in this runtime. A stopped server tests actual cache fallback.
+    set_server_online(False)
+    page.reload()
+    expect(page.locator('.exercise-card')).to_have_count(4)
+    page.locator('.exercise-card').filter(has_text='Mi ejercicio importado').click()
+    page.locator('#play-button').click()
+    expect(page.locator('#playback-status')).to_have_text('Sigue tu ritmo')
+    check(f'{browser_name}: offline reload, persisted MIDI and playback work')
+    page.locator('#play-button').click()
+    set_server_online(True)
+    page.locator('#edit-button').click()
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.locator('#delete-button').click()
+    expect(page.locator('.exercise-card')).to_have_count(3)
+    check(f'{browser_name}: imported exercise can be deleted')
+    check(f'{browser_name}: no uncaught JavaScript errors',not errors)
+    context.close()
+    for label,width,height in [('iphone',390,844),('iphone-se',375,667),('ipad',1024,768)]:
+        c=browser.new_context(viewport={'width':width,'height':height},device_scale_factor=2,has_touch=True)
+        q=c.new_page();mobile_errors=[];q.on('pageerror',lambda error:mobile_errors.append(str(error)));q.goto(url);expect(q.locator('.exercise-card')).to_have_count(3)
+        check(f'{browser_name}/{label}: no page-level horizontal overflow',q.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        q.locator('.exercise-card').nth(1).click()
+        q.locator('#play-button').click()
+        expect(q.locator('#playback-status')).to_have_text('Sigue tu ritmo',timeout=8000)
+        q.screenshot(path=str(RESULTS/f'{browser_name}-{label}.png'),full_page=True)
+        q.locator('#play-button').click()
+        q.locator('#help-button').click()
+        expect(q.locator('#help-dialog')).to_be_visible()
+        check(f'{browser_name}/{label}: touch layout, playback and help work',not mobile_errors)
+        c.close()
+    browser.close()
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--browsers',nargs='+',default=['webkit']);parser.add_argument('--root',default='.')
+    args=parser.parse_args()
+    root=(PROJECT/args.root).resolve()
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+    env={**os.environ,'PORT':str(port),'PULSO_ROOT':str(root.parent)}
+    server = None
+    def set_server_online(online):
+        nonlocal server
+        if online and server is None:
+            server=subprocess.Popen(['node',str(PROJECT/'scripts/serve.mjs')],cwd=PROJECT,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            print(server.stdout.readline().decode().strip(),flush=True)
+        elif not online and server is not None:
+            server.terminate();server.wait(timeout=10);server=None
+    try:
+        set_server_online(True)
+        with sync_playwright() as p:
+            for name in args.browsers:
+                run_browser(p,name,f'http://127.0.0.1:{port}/{root.name}/',set_server_online)
+    finally:
+        set_server_online(False)
+        (RESULTS/'browser-report.json').write_text(json.dumps({'checks_passed':len(REPORT),'checks':REPORT},indent=2,ensure_ascii=False)+'\n')
+    print(f'{len(REPORT)} browser checks passed.',flush=True)
+
+if __name__=='__main__':
+    main()

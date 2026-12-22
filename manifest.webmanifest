@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Pulso · Batería paso a paso",
+  "short_name": "Pulso",
+  "lang": "es",
+  "description": "Ejercicios MIDI de batería con señales visuales, a tu ritmo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f0",
+  "theme_color": "#122c2a",
+  "icons": [
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

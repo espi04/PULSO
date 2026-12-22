@@ -1,1 +1,121 @@
-# PULSO
+# Pulso · Batería paso a paso
+
+V1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
+
+## Qué incluye
+
+- Importación de archivos `.mid` / `.midi` con revisión de cada nota y su instrumento.
+- Ocho elementos de batería: bombo, caja, charles, dos toms, tom base, crash y ride.
+- Varios puntos simultáneos por instrumento: se acercan antes del golpe y el aro se ilumina al tocar. Los golpes simultáneos iluminan sus respectivos instrumentos juntos.
+- Sonido sintetizado de batería, respetando la intensidad de los golpes.
+- Velocidad de 25% a 150%, anticipación visual de 0,5 a 3 segundos y ajuste visual de −300 a +300 ms.
+- Reproducción, pausa, reinicio, cuenta de entrada de cuatro pulsos, bucle y selección de compases.
+- Activar o silenciar instrumentos para practicar por partes.
+- Modo de luz simple sin puntos en movimiento; activado por defecto si el dispositivo solicita reducir movimiento.
+- Ejercicios importados guardados localmente en IndexedDB, preferencias locales y recursos offline mediante service worker.
+- Tres ejercicios originales incluidos: Primer pulso, Rock paso a paso y Charles en octavos.
+- Tests unitarios e integración con navegador real. Despliegue de GitHub Pages mediante Actions.
+
+**Fuera de la V1:** importar o analizar canciones, sincronizar con MP3, escuchar/puntuar al alumno, grabar o conectar una batería electrónica. Leer las notas del MIDI de un ejercicio sí es necesario para guiarlo; no se realiza separación de audio ni reconocimiento de canciones.
+
+## Probar en el ordenador
+
+Necesitas Node.js 20 o posterior. No hay dependencias de ejecución, CDN, fuentes externas ni compilación obligatoria.
+
+```bash
+npm start
+```
+
+Abre `http://localhost:4173`. Pulsa Reproducir para autorizar el audio. No abras el HTML directamente con `file://`: los módulos y el modo offline necesitan un servidor HTTP/HTTPS.
+
+## Subir a GitHub y publicar para iPhone/iPad
+
+1. Descomprime el proyecto y entra en la carpeta `pulso` (la que contiene `package.json`).
+2. Crea un repositorio vacío en tu cuenta de GitHub, por ejemplo `PULSO`, sin README generado.
+3. En esa carpeta, ejecuta:
+
+```bash
+git init -b main
+git add .
+git commit -m "Pulso V1: ejercicios MIDI de batería con guía visual"
+git remote add origin https://github.com/TU_USUARIO/PULSO.git
+git push -u origin main
+```
+
+4. En GitHub → **Settings → Pages → Source**, selecciona **GitHub Actions**. Si la primera ejecución falla porque Pages no estaba habilitado, vuelve a ejecutar el workflow desde Actions.
+5. El workflow ejecuta tests, genera `dist/` y lo publica. Revisa la pestaña **Actions** y abre la URL que aparece en el despliegue. Normalmente será `https://TU_USUARIO.github.io/PULSO/`.
+6. En el iPhone/iPad, abre esa URL en **Safari → Compartir → Añadir a pantalla de inicio**. Espera a que aparezca «Disponible sin conexión» antes de desconectarte.
+
+No se publica en App Store y no necesita cuota Apple Developer. La URL debe servirse por HTTPS para instalar el service worker. Un servidor local HTTP en la IP de tu ordenador puede permitir ver la app, pero no garantiza el modo instalable/offline en iOS. `localhost` se permite para las pruebas de desarrollo.
+
+El proyecto no está conectado a ningún repositorio y no se ha subido ni publicado por adelantado. Puedes usar GitHub Desktop en lugar de los comandos.
+
+## Importar ejercicios
+
+1. Descarga y, si viene en ZIP, descomprime el ejercicio MIDI. En iPhone, puedes hacerlo desde Archivos.
+2. Pulsa **Importar ejercicio MIDI** y selecciona un archivo `.mid` o `.midi`.
+3. Comprueba nombre y asignaciones: por ejemplo, nota 36 → bombo, 38 → caja, 42 → charles. Las asignaciones se pueden corregir o dejar como «Omitir».
+4. Guarda el ejercicio y practica. **Instrumentos ↗** permite cambiar las asignaciones o eliminar un ejercicio importado.
+
+Puedes descargar ejercicios desde [Groove Monkee](https://groovemonkee.com/pages/free-midi-loops). Sus archivos **no están incluidos** en este proyecto ni fueron usados en los tests locales. Usa los MIDI de acuerdo con sus condiciones, especialmente antes de redistribuirlos. Los ejemplos incluidos se generaron expresamente para Pulso y no son copias de Groove Monkee.
+
+### Compatibilidad MIDI
+
+- Standard MIDI File tipo 0 o 1, con tiempo PPQN. Eventos Note On de velocidad mayor que cero, running status y cambios de tempo.
+- Si existe el canal 10, se toman sus notas de percusión; si no existe, se muestran todas las notas y se advierte para revisar el mapeo.
+- Un único compás musical por ejercicio (4/4, 3/4, 6/8, etc.). No se admiten cambios de compás dentro del mismo archivo, SMPTE ni tipo 2; se muestra una explicación.
+- Hasta 5 MB, 256 pistas, 50 000 golpes, 200 000 eventos y 30 minutos, con lectura acotada y comprobación de archivos incompletos.
+- Las notas General MIDI conocidas se preasignan. Otras notas requieren asignación manual; por ejemplo, articulaciones especiales de bibliotecas propietarias.
+- Se conserva el silencio inicial y final hasta el siguiente límite de compás. Usa Desde/Hasta compás para reducir el fragmento.
+- Los BPM mostrados son los iniciales multiplicados por la velocidad; si hay cambios de tempo se indica «variable».
+- Los golpes abiertos/cerrados de charles se representan en el mismo elemento. Los sonidos son una aproximación sintetizada, no un banco de muestras realista.
+
+## Uso y sincronización
+
+La posición se obtiene del reloj de Web Audio. Los sonidos se programan con una ventana de 120 ms, revisada cada 25 ms. Las animaciones consultan el mismo origen temporal mediante `requestAnimationFrame`. El bucle no acumula intervalos visuales para calcular su tiempo.
+
+Cambiar velocidad, región o instrumentos durante la reproducción pausa el ejercicio para cancelar sonidos ya programados; pulsa Reproducir para continuar. Cambiar de ejercicio lo reinicia. Al salir de la app o interrumpirse el audio, se pausa la práctica.
+
+El ajuste **Adelanto de la luz** corrige el desfase entre señal y audio: valores positivos adelantan la imagen. Si el sonido Bluetooth llega tarde, normalmente hará falta un valor negativo para retrasar la imagen; ajústalo escuchando y mirando. Esto es independiente de **Anticipación**, que determina cuánto antes se ven los puntos aproximándose. Para empezar, usa altavoz o cable.
+
+La anticipación es una preferencia pedagógica, no una calibración clínica. La app no presupone un retraso fijo por síndrome de Down ni mide capacidades. Para el primer uso, prueba un solo instrumento a una velocidad cómoda y adapta la cantidad de información visual.
+
+## Datos y modo offline
+
+Sin cuentas, servidor de datos, analítica, micrófono ni envío de los MIDI. Los recursos y ejercicios se guardan en el navegador de este dispositivo. Borrar los datos de Safari o una eliminación del almacenamiento por el sistema puede borrar la biblioteca: conserva los MIDI originales. No hay sincronización entre dispositivos ni copias de seguridad automáticas.
+
+El modo offline necesita una primera carga correcta desde HTTPS. Los archivos recién importados se guardan antes de mostrarlos como guardados; si falta espacio o falla el almacenamiento, se informa. El servidor de desarrollo no es un servicio de producción.
+
+## Verificación
+
+```bash
+npm test
+npm run check
+npm run build
+```
+
+Las pruebas de navegador son adicionales y requieren Python 3.12 y Playwright:
+
+```bash
+python -m pip install -r tests/requirements.txt
+python -m playwright install --with-deps chromium webkit
+python tests/browser_smoke.py --browsers chromium webkit --root dist
+```
+
+El test inicia y cierra su propio servidor, sirve la app en una subcarpeta como GitHub Pages y comprueba importación, persistencia, audio real, señales visuales, bucles, offline y tamaños de pantalla. Produce un informe y capturas temporales en `test-results/` (ignoradas por Git). Consulta `TEST_REPORT.md` para los resultados obtenidos al preparar esta entrega.
+
+## Estructura
+
+| Ruta | Función |
+|---|---|
+| `src/midi.js` | Lector MIDI, asignaciones y conversiones de tiempo |
+| `src/timeline.js` | Posición, bucles y ventanas de eventos; funciones puras |
+| `src/audio.js` | Síntesis y transporte con reloj de audio |
+| `src/kit.js` | Batería SVG y señales |
+| `src/storage.js` | Persistencia local |
+| `src/app.js` | Interfaz, importación y ajustes |
+| `sw.js` | Caché offline de recursos propios |
+| `tests/` | Pruebas unitarias e integración |
+| `.github/workflows/pages.yml` | Validación y despliegue |
+
+Para publicar actualizaciones, incrementa la versión de caché en `sw.js` junto con la versión de la app. Sin dependencias runtime; licencia MIT para el código y los ejercicios originales de este proyecto.

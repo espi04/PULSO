@@ -1,0 +1,11 @@
+import{readFileSync,existsSync,readdirSync}from'node:fs';
+import{execFileSync}from'node:child_process';
+import assert from'node:assert/strict';
+for(const dir of ['src','scripts','tests'])for(const file of readdirSync(dir).filter(n=>/\.(js|mjs)$/.test(n)))execFileSync(process.execPath,['--check',`${dir}/${file}`]);
+execFileSync(process.execPath,['--check','sw.js']);
+const html=readFileSync('index.html','utf8'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size,'Duplicate DOM ids');
+const app=readFileSync('src/app.js','utf8');for(const m of app.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),`Missing element ${m[1]}`);
+const sw=readFileSync('sw.js','utf8');for(const m of sw.matchAll(/'\.\/([^']*)'/g))assert.ok(existsSync(m[1]||'index.html'),`Missing cached asset ${m[1]}`);
+const manifest=JSON.parse(readFileSync('manifest.webmanifest','utf8'));for(const icon of manifest.icons)assert.ok(existsSync(icon.src));
+assert.ok(!/https?:\/\//.test(html.replace(/<a\b[^>]*>/g,'')),'Runtime external resource');
+console.log('Syntax, DOM references, offline assets and manifest: OK');

@@ -1,0 +1,180 @@
+import { INSTRUMENTS, parseMidi, compileExercise, barRegion, secondsToTicks, ticksToSeconds } from './midi.js';
+import { loadExercises, saveExercise, deleteExercise } from './storage.js';
+import { DrumAudio, Transport } from './audio.js';
+import { eventsInWindow } from './timeline.js';
+import { createKit } from './kit.js';
+const $ = id => document.getElementById(id);
+const audio = new DrumAudio();
+let exercises=[], current=null, events=[], pending=null, editingId=null, busy=false, frameId=null;
+let enabled=new Set(INSTRUMENTS.map(x=>x.id));
+let preferences={speed:100,lookahead:1.5,volume:65,visualOffset:0,countIn:true,loop:true,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
+try {const saved=JSON.parse(localStorage.getItem('pulso-preferences')||'null'); if(saved){
+  for(const [key,min,max] of [['speed',25,150],['lookahead',.5,3],['volume',0,100],['visualOffset',-300,300]]) if(Number.isFinite(saved[key])) preferences[key]=Math.max(min,Math.min(max,saved[key]));
+  for(const key of ['countIn','loop','quiet']) if(typeof saved[key]==='boolean') preferences[key]=saved[key];
+}}catch{/* Defaults if storage is unavailable. */}
+const persistPreferences=()=>{try{localStorage.setItem('pulso-preferences',JSON.stringify(preferences));}catch{/* Practice still works without preferences. */}};
+let toastTimer;
+function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5000);}
+const transport=new Transport(audio,()=>{updatePlayButton();renderFrame();});
+const kit=createKit($('drum-kit'),async id=>{try{await audio.unlock();audio.hit(id,audio.context.currentTime+.005);kit.flash(id);if(!frameId)renderFrame();}catch(e){toast(e.message);}});
+function stop(){transport.stop();updatePlayButton();renderFrame();}
+function pause(message){transport.pause();updatePlayButton();renderFrame();if(message)toast(message);}
+function updatePlayButton(){const playing=!!transport.session;$('play-label').textContent=playing?'Pausar':'Reproducir';$('play-symbol').textContent=playing?'Ⅱ':'▶';$('play-button').setAttribute('aria-label',playing?'Pausar ejercicio':'Reproducir ejercicio');}
+function metadata(ex){const bpm=Math.round(60e6/ex.tempoMap[0].us);return `${ex.bars} ${ex.bars===1?'compás':'compases'} · ${ex.signature.numerator}/${ex.signature.denominator} · ${bpm} BPM${ex.tempoMap.length>1?' variable':''}`;}
+function renderLibrary(){
+  $('exercise-list').replaceChildren();$('exercise-count').textContent=String(exercises.length).padStart(2,'0');
+  exercises.forEach((ex,index)=>{
+    const btn=document.createElement('button');btn.className='exercise-card';btn.setAttribute('aria-pressed',String(ex.id===current?.id));
+    const number=document.createElement('span');number.className='exercise-number';number.textContent=String(index+1).padStart(2,'0');
+    const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');
+    title.textContent=ex.title;meta.textContent=metadata(ex);copy.append(title,meta);
+    const arrow=document.createElement('span');arrow.className='exercise-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
+    btn.append(number,copy,arrow);btn.addEventListener('click',()=>select(ex));$('exercise-list').append(btn);
+  });
+}
+function select(ex){
+  stop();current=ex;events=compileExercise(ex);
+  enabled=new Set(events.map(e=>e.instrument));
+  $('exercise-title').textContent=ex.title;$('exercise-detail').textContent=metadata(ex);
+  $('exercise-kind').textContent=ex.bundled?'EJERCICIO INCLUIDO · ORIGINAL PULSO':'TU EJERCICIO · MIDI IMPORTADO';
+  for(const id of ['play-button','restart-button','edit-button'])$(id).disabled=false;
+  for(const id of ['from-bar','to-bar']){
+    $(id).replaceChildren();for(let i=1;i<=ex.bars;i++){const o=document.createElement('option');o.value=i;o.textContent=i;$(id).append(o);}
+  }
+  $('from-bar').value=1;$('to-bar').value=ex.bars;
+  renderLibrary();renderToggles();updateSettings();renderFrame();
+}
+function renderToggles(){
+  const used=new Set(events.map(e=>e.instrument));$('instrument-toggles').replaceChildren();
+  for(const instrument of INSTRUMENTS.filter(x=>used.has(x.id))){
+    const btn=document.createElement('button');btn.className='instrument-chip';btn.style.setProperty('--pad-color',instrument.color);
+    btn.setAttribute('aria-pressed',String(enabled.has(instrument.id)));btn.dataset.instrument=instrument.id;
+    const dot=document.createElement('i');dot.setAttribute('aria-hidden','true');btn.append(dot,document.createTextNode(instrument.label));
+    btn.addEventListener('click',()=>{if(enabled.has(instrument.id))enabled.delete(instrument.id);else enabled.add(instrument.id);
+      if(transport.session)pause('Instrumentos actualizados. Pulsa Reproducir para continuar.');
+      renderToggles();renderFrame();});$('instrument-toggles').append(btn);
+  }
+}
+function region(){return barRegion(current,Number($('from-bar').value),Number($('to-bar').value));}
+function updateSettings(){
+  $('speed').value=preferences.speed;$('speed-value').textContent=`${preferences.speed}%`;
+  $('lookahead').value=preferences.lookahead;$('lookahead-value').textContent=`${preferences.lookahead.toFixed(1).replace('.',',')} s`;
+  $('volume').value=preferences.volume;audio.setVolume(preferences.volume/100);
+  $('visual-offset').value=preferences.visualOffset;$('visual-offset-value').textContent=`${preferences.visualOffset>0?'+':''}${preferences.visualOffset} ms`;
+  $('count-in').checked=preferences.countIn;$('loop').checked=preferences.loop;$('quiet-motion').checked=preferences.quiet;
+  if(current){const bpm=Math.round(60e6/current.tempoMap[0].us*preferences.speed/100);$('tempo-value').textContent=`${bpm} BPM${current.tempoMap.length>1?' variable':''}`;}
+}
+function timeLabel(seconds){seconds=Math.max(0,Math.floor(seconds));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;}
+function renderFrame(){
+  if(frameId)cancelAnimationFrame(frameId);frameId=null;
+  const state=transport.state;
+  let hits=[],now=audio.context?.currentTime||0;
+  const visualNow=now+preferences.visualOffset/1000;
+  if(transport.session) hits=eventsInWindow(events,transport.session,visualNow-.13,visualNow+preferences.lookahead).filter(e=>enabled.has(e.instrument));
+  kit.render(hits,visualNow,preferences.lookahead,enabled,preferences.quiet);
+  $('countdown').hidden=!state?.counting;
+  if(state?.counting){const beat=transport.countClicks.filter(c=>c.at<=now).at(-1);$('count-number').textContent=String(beat?.number??4);}
+  if(current){
+    const r=region(),pos=state?.position??r.start+transport.offset;
+    const bar=Math.min(current.bars,Math.floor((secondsToTicks(current,pos)+1e-6)/(current.ppqn*current.beatsPerBar))+1);
+    $('bar-position').textContent=`Compás ${bar} / ${current.bars}`;
+    const progress=Math.min(100,Math.max(0,(pos-r.start)/(r.end-r.start)*100));
+    $('progress-fill').style.width=`${progress}%`;document.querySelector('.progress-track').setAttribute('aria-valuenow',String(Math.round(progress)));
+    $('elapsed').textContent=`${timeLabel((pos-r.start)/(preferences.speed/100))} / ${timeLabel((r.end-r.start)/(preferences.speed/100))}`;
+    $('playback-status').textContent=state?(state.counting?'Cuenta de entrada':'Sigue tu ritmo'):transport.offset?'En pausa':'Listo para empezar';
+  }
+  // Idle animation ends once a manual pad preview has faded.
+  if(transport.session || manualActiveUntil>performance.now())frameId=requestAnimationFrame(renderFrame);
+}
+let manualActiveUntil=0;
+$('drum-kit').addEventListener('click',()=>{manualActiveUntil=performance.now()+400;renderFrame();});
+$('drum-kit').addEventListener('keydown',()=>{manualActiveUntil=performance.now()+400;renderFrame();});
+$('play-button').addEventListener('click',async()=>{
+  if(busy||!current)return;
+  if(transport.session){pause();return;}
+  if(!enabled.size){toast('Activa al menos un instrumento para practicar.');return;}
+  busy=true;$('play-button').disabled=true;
+  try{
+    const r=region();const tick=secondsToTicks(current,r.start+transport.offset);
+    const tempo=[...current.tempoMap].reverse().find(t=>t.tick<=tick)||current.tempoMap[0];
+    await transport.play({events,...r,rate:preferences.speed/100,loop:preferences.loop,countIn:preferences.countIn,
+      beatSeconds:tempo.us/1e6*4/current.signature.denominator,enabled});
+    audio.context.onstatechange=()=>{if(audio.context.state!=='running'&&transport.session)pause('Audio interrumpido. Pulsa Reproducir para continuar.');};
+    updatePlayButton();renderFrame();
+  }catch(e){toast(e.message);}finally{busy=false;$('play-button').disabled=false;}
+});
+$('restart-button').addEventListener('click',stop);
+for(const [id,key] of [['speed','speed'],['lookahead','lookahead'],['volume','volume'],['visual-offset','visualOffset']]){
+  $(id).addEventListener('input',()=>{if(key==='speed'&&transport.session)pause('Velocidad actualizada. Pulsa Reproducir para continuar.');preferences[key]=Number($(id).value);updateSettings();persistPreferences();renderFrame();});
+}
+for(const [id,key] of [['loop','loop'],['count-in','countIn'],['quiet-motion','quiet']]){
+  $(id).addEventListener('change',()=>{if(key==='loop'&&transport.session)pause();preferences[key]=$(id).checked;persistPreferences();renderFrame();});
+}
+for(const id of ['from-bar','to-bar'])$(id).addEventListener('change',()=>{
+  stop();if(Number($('from-bar').value)>Number($('to-bar').value)){if(id==='from-bar')$('to-bar').value=$('from-bar').value;else $('from-bar').value=$('to-bar').value;}renderFrame();
+});
+$('help-button').addEventListener('click',()=>$('help-dialog').showModal());
+$('import-button').addEventListener('click',()=>$('midi-file').click());
+$('midi-file').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  pause();
+  try{if(file.size>5*1024*1024)throw Error('Elige un MIDI de hasta 5 MB.');const parsed=parseMidi(await file.arrayBuffer(),file.name);openMapping(parsed,null);}
+  catch(err){toast(err.message);}
+});
+function openMapping(ex,id){
+  pause();pending=structuredClone(ex);editingId=id;
+  $('import-name').value=ex.title;$('import-info').textContent=metadata(ex);
+  $('import-warning').hidden=ex.hasChannel10;
+  $('import-warning').textContent='No hay notas en el canal 10 de percusión. Se muestran todos los canales: comprueba que este archivo sea un ejercicio de batería.';
+  $('import-error').hidden=true;$('mapping-list').replaceChildren();
+  const counts=new Map();for(const n of ex.notes)counts.set(n.note,(counts.get(n.note)||0)+1);
+  for(const [note,count] of [...counts].sort((a,b)=>a[0]-b[0])){
+    const row=document.createElement('div');row.className='mapping-row';const label=document.createElement('label');label.htmlFor=`map-${note}`;label.textContent=`Nota ${note}`;
+    const total=document.createElement('small');total.textContent=`${count} ${count===1?'golpe':'golpes'}`;label.append(total);
+    const select=document.createElement('select');select.id=`map-${note}`;select.dataset.note=note;
+    for(const instrument of [{id:'',label:'Omitir'},...INSTRUMENTS]){const opt=document.createElement('option');opt.value=instrument.id;opt.textContent=instrument.label;select.append(opt);}
+    select.value=ex.mapping[note]||'';row.append(label,select);$('mapping-list').append(row);
+  }
+  $('delete-button').hidden=!id||ex.bundled;$('import-dialog').showModal();
+}
+$('edit-button').addEventListener('click',()=>current&&openMapping(current,current.id));
+$('save-import').addEventListener('click',async()=>{
+  if(!pending)return;
+  $('save-import').disabled=true;
+  try{
+    const mapping={};for(const select of $('mapping-list').querySelectorAll('select'))mapping[select.dataset.note]=select.value||null;
+    const ex={...pending,id:editingId||crypto.randomUUID(),title:$('import-name').value.trim().slice(0,100)||pending.title,mapping};
+    if(!compileExercise(ex).length)throw Error('Asigna al menos una nota a un instrumento antes de guardar.');
+    await saveExercise(ex);
+    const index=exercises.findIndex(e=>e.id===ex.id);if(index>=0)exercises[index]=ex;else exercises.push(ex);
+    $('import-dialog').close();select(ex);toast('Ejercicio guardado en este dispositivo.');
+  }catch(e){$('import-error').textContent=e.name==='QuotaExceededError'?'No hay espacio disponible. Libera espacio y vuelve a importar.':e.message;$('import-error').hidden=false;}
+  finally{$('save-import').disabled=false;}
+});
+$('delete-button').addEventListener('click',async()=>{
+  if(!editingId||pending?.bundled)return;
+  if(!confirm('¿Eliminar este ejercicio del dispositivo? El archivo MIDI original no se modifica.'))return;
+  try{await deleteExercise(editingId);exercises=exercises.filter(e=>e.id!==editingId);$('import-dialog').close();select(exercises[0]);toast('Ejercicio eliminado.');}catch{toast('No se pudo eliminar el ejercicio.');}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(transport.session||busy))pause('Práctica pausada al salir de la app.');});
+window.addEventListener('pagehide',()=>transport.pause());
+async function registerOffline(){
+  if(!('serviceWorker'in navigator)){ $('offline-status').textContent='Navegador sin modo offline';return; }
+  try{
+    await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;
+    $('offline-status').textContent='Disponible sin conexión';
+  }catch{$('offline-status').textContent='Modo online';}
+}
+async function init(){
+  updateSettings();
+  try{exercises=await loadExercises();}catch{toast('No se pudo acceder al almacenamiento. Puedes probar los ejercicios incluidos, pero no guardar importaciones.');}
+  const demos=[['demo-pulse','Primer pulso','01-primer-pulso.mid'],['demo-rock','Rock, paso a paso','02-rock.mid'],['demo-eighths','Charles en octavos','03-octavos.mid']];
+  for(const [id,title,file]of demos){if(exercises.some(e=>e.id===id))continue;
+    try{const response=await fetch(`./exercises/${file}`);if(!response.ok)throw Error('No se pudo cargar el ejercicio');const ex={...parseMidi(await response.arrayBuffer(),title),id,bundled:true};exercises.push(ex);}
+    catch{toast('Falta un ejercicio incluido. Recarga cuando tengas conexión.');}
+  }
+  exercises.sort((a,b)=>Number(!!b.bundled)-Number(!!a.bundled));
+  if(exercises.length)select(exercises[0]);else{$('exercise-title').textContent='Importa tu primer ejercicio';$('exercise-detail').textContent='Elige un archivo MIDI de batería para empezar.';}
+  registerOffline();
+}
+init();

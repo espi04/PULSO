@@ -1,0 +1,38 @@
+
+> pulso-drums@1.0.0 test
+> node --test tests/*.test.mjs
+
+✔ audio scheduler preserves simultaneous events and does not reschedule a window (1.731254ms)
+✔ muted instruments are not scheduled and pause cancels queued audio (0.300487ms)
+✔ one-shot stops scheduling after the end and calls completion once (0.304052ms)
+✔ stop while the browser is unlocking audio prevents delayed playback (1.371028ms)
+✔ original demos import with exact counts and whole-bar lengths (4.115248ms)
+✔ simultaneous notes and velocity are preserved (0.870674ms)
+✔ format 1 combines tempo track and channel-10 drum track, excluding melody (0.446774ms)
+✔ running status and note-on zero-velocity do not add phantom hits (0.26231ms)
+✔ channel 1 drum loops are accepted for explicit mapping review (0.310682ms)
+✔ tempo changes map ticks to seconds and back without drift (0.572651ms)
+✔ 6/8 uses correct bar length and preserves silence to end of bar (0.31599ms)
+✔ custom mappings and omitted notes compile correctly (0.91462ms)
+✔ supported GM families map to the expected pad (0.390901ms)
+✔ note on a bar boundary requires a new bar (0.4377ms)
+✔ every truncated prefix rejects cleanly (2.937177ms)
+✔ malformed VLQ, data bytes, unknown status, zero tempo, format 2, SMPTE rejected (0.402278ms)
+✔ changing time signature rejects with a usable explanation (0.172266ms)
+✔ empty, oversized and overly long exercises reject before storage (0.254909ms)
+✔ simultaneous hits stay simultaneous across loop boundaries (1.234636ms)
+✔ adjacent scheduling windows never duplicate or lose a hit (1.844432ms)
+✔ half speed doubles real time; source position stays musical (0.324292ms)
+✔ pause offset resumes from source position and excludes earlier notes (0.198746ms)
+✔ fragment excludes outside hits and wraps to fragment start (0.482877ms)
+✔ count-in holds position and does not show notes before the anchor (0.126788ms)
+✔ one-shot ends once and schedules no second cycle (0.51792ms)
+✔ 100000 loops use absolute clock without accumulated drift (0.37028ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.119805
