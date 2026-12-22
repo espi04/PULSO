@@ -1,5 +1,8 @@
 {
-  "checks_passed": 53,
+  "version": "3.0.0",
+  "browser": "WebKit",
+  "execution": "53 regression checks + 14 V3 checks, separate runs against dist/",
+  "checks_passed": 67,
   "checks": [
     "webkit: three original exercises and eight playable pads",
     "webkit: service worker installs under a repository subpath",
@@ -53,6 +56,20 @@
     "webkit: focus and audio work without the Fullscreen API",
     "webkit: Escape exits fallback mode and stops playback",
     "webkit: rejected fullscreen keeps viewport practice and audio working",
-    "webkit: exit works after a fullscreen rejection"
+    "webkit: exit works after a fullscreen rejection",
+    "webkit/v3: electronic kit has mesh heads, cymbal bells, hardware and two pedals",
+    "webkit/v3: idle kick is visibly yellow",
+    "webkit/v3: manual kick lights and depresses its pedal",
+    "webkit/v3: successive manual hits restart the impact",
+    "webkit/v3: alternate layout and mirror reposition the kit",
+    "webkit/v3: layout and mirror persist after reload",
+    "webkit/v3: playing acquires a screen wake lock",
+    "webkit/v3: simultaneous MIDI strikes illuminate multiple pieces",
+    "webkit/v3: MIDI playback animates an impact ring",
+    "webkit/v3: pause releases the screen wake lock",
+    "webkit/v3: reduced motion preserves hit colors without moving parts",
+    "webkit/v3: natural exercise end releases the wake lock",
+    "webkit/v3: leaving the page stops playback and releases the wake lock",
+    "webkit/v3: rejected wake lock leaves audio and practice functional"
   ]
 }

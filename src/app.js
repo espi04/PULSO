@@ -6,26 +6,32 @@ import { createKit } from './kit.js';
 import { createFocusMode } from './focus.js';
 import { PRESETS, upgradePreset } from './presets.js';
 import { planSticking } from './sticking.js';
+import { createScreenAwake } from './wake-lock.js';
 const $ = id => document.getElementById(id);
 const audio = new DrumAudio();
 let exercises=[], current=null, events=[], visualEvents=[], pending=null, editingId=null, busy=false, frameId=null, reloadPending=false;
 let enabled=new Set(INSTRUMENTS.map(x=>x.id));
-let preferences={speed:100,lookahead:1.5,volume:65,visualOffset:0,countIn:true,loop:true,autoFocus:true,showSticks:true,lead:'right',quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
+let preferences={speed:100,lookahead:1.5,volume:65,visualOffset:0,countIn:true,loop:true,autoFocus:true,showSticks:true,lead:'right',kitLayout:'photo',mirrorKit:false,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
 try {const saved=JSON.parse(localStorage.getItem('pulso-preferences')||'null'); if(saved){
   for(const [key,min,max] of [['speed',25,150],['lookahead',.5,3],['volume',0,100],['visualOffset',-300,300]]) if(Number.isFinite(saved[key])) preferences[key]=Math.max(min,Math.min(max,saved[key]));
-  for(const key of ['countIn','loop','quiet','autoFocus','showSticks']) if(typeof saved[key]==='boolean') preferences[key]=saved[key];
+  for(const key of ['countIn','loop','quiet','autoFocus','showSticks','mirrorKit']) if(typeof saved[key]==='boolean') preferences[key]=saved[key];
   if(['left','right'].includes(saved.lead))preferences.lead=saved.lead;
+  if(['photo','learning'].includes(saved.kitLayout))preferences.kitLayout=saved.kitLayout;
 }}catch{/* Defaults if storage is unavailable. */}
 const persistPreferences=()=>{try{localStorage.setItem('pulso-preferences',JSON.stringify(preferences));}catch{/* Practice still works without preferences. */}};
 let toastTimer;
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5000);}
 const focusMode=createFocusMode(document.querySelector('.practice'),{onExit:()=>stop(),returnTo:$('play-button')});
+const screenAwake=createScreenAwake({onStatus:state=>{
+  const messages={active:'Pantalla encendida durante la práctica',idle:'',unsupported:'Si la pantalla se apaga, amplía el tiempo de bloqueo en los ajustes del teléfono.',unavailable:'No se pudo mantener la pantalla encendida. Revisa el ahorro de batería.',released:'El sistema ha liberado la pantalla. Revisa el ahorro de batería.'};
+  $('wake-status').textContent=messages[state]||'';$('wake-status').hidden=!messages[state];
+}});
 const transport=new Transport(audio,()=>{updatePlayButton();renderFrame();});
 const kit=createKit($('drum-kit'),async id=>{try{await audio.unlock();audio.hit(id,audio.context.currentTime+.005);kit.flash(id);if(!frameId)renderFrame();}catch(e){toast(e.message);}});
 function applyUpdateWhenIdle(){if(reloadPending&&!transport.session&&!busy&&!focusMode.active&&!$('import-dialog').open&&!$('help-dialog').open)location.reload();}
 function stop(){transport.stop();kit.resetSticks(visualEvents);updatePlayButton();renderFrame();applyUpdateWhenIdle();}
 function pause(message){transport.pause();updatePlayButton();renderFrame();if(message)toast(message);applyUpdateWhenIdle();}
-function updatePlayButton(){const playing=!!transport.session;$('focus-play').textContent=playing?'Pausar':'Reproducir';$('focus-play').disabled=busy;$('play-label').textContent=playing?'Pausar':'Reproducir';$('play-symbol').textContent=playing?'Ⅱ':'▶';$('play-button').setAttribute('aria-label',playing?'Pausar ejercicio':'Reproducir ejercicio');}
+function updatePlayButton(){const playing=!!transport.session;screenAwake.setPlaying(playing);$('focus-play').textContent=playing?'Pausar':'Reproducir';$('focus-play').disabled=busy;$('play-label').textContent=playing?'Pausar':'Reproducir';$('play-symbol').textContent=playing?'Ⅱ':'▶';$('play-button').setAttribute('aria-label',playing?'Pausar ejercicio':'Reproducir ejercicio');}
 function metadata(ex){const bpm=Math.round(60e6/ex.tempoMap[0].us);return `${ex.bars} ${ex.bars===1?'compás':'compases'} · ${ex.signature.numerator}/${ex.signature.denominator} · ${bpm} BPM${ex.tempoMap.length>1?' variable':''}`;}
 function renderLibrary(){
   $('exercise-list').replaceChildren();$('exercise-count').textContent=String(exercises.length).padStart(2,'0');
@@ -74,6 +80,7 @@ function renderToggles(){
 }
 function region(){return barRegion(current,Number($('from-bar').value),Number($('to-bar').value));}
 function updateSettings(){
+  $('kit-layout').value=preferences.kitLayout;$('mirror-kit').checked=preferences.mirrorKit;kit.setLayout(preferences.kitLayout,preferences.mirrorKit);
   $('speed').value=preferences.speed;$('speed-value').textContent=`${preferences.speed}%`;
   $('lookahead').value=preferences.lookahead;$('lookahead-value').textContent=`${preferences.lookahead.toFixed(1).replace('.',',')} s`;
   $('volume').value=preferences.volume;audio.setVolume(preferences.volume/100);
@@ -132,10 +139,11 @@ $('exit-focus').addEventListener('click',()=>focusMode.exit());
 for(const [id,key] of [['speed','speed'],['lookahead','lookahead'],['volume','volume'],['visual-offset','visualOffset']]){
   $(id).addEventListener('input',()=>{if(key==='speed'&&transport.session)pause('Velocidad actualizada. Pulsa Reproducir para continuar.');preferences[key]=Number($(id).value);updateSettings();persistPreferences();renderFrame();});
 }
-for(const [id,key] of [['show-sticks','showSticks'],['auto-focus','autoFocus'],['loop','loop'],['count-in','countIn'],['quiet-motion','quiet']]){
+for(const [id,key] of [['mirror-kit','mirrorKit'],['show-sticks','showSticks'],['auto-focus','autoFocus'],['loop','loop'],['count-in','countIn'],['quiet-motion','quiet']]){
   $(id).addEventListener('change',()=>{if(key==='loop'&&transport.session)pause();preferences[key]=$(id).checked;persistPreferences();updateSettings();renderFrame();});
 }
 $('lead-hand').addEventListener('change',()=>{if(transport.session)pause();preferences.lead=$('lead-hand').value;updateSticking();persistPreferences();renderFrame();});
+$('kit-layout').addEventListener('change',()=>{preferences.kitLayout=$('kit-layout').value;updateSettings();persistPreferences();renderFrame();});
 for(const id of ['from-bar','to-bar'])$(id).addEventListener('change',()=>{
   stop();if(Number($('from-bar').value)>Number($('to-bar').value)){if(id==='from-bar')$('to-bar').value=$('from-bar').value;else $('from-bar').value=$('to-bar').value;}renderFrame();
 });
@@ -193,7 +201,7 @@ $('delete-button').addEventListener('click',async()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(transport.session||busy))pause('Práctica pausada al salir de la app.');});
 window.addEventListener('resize',()=>renderFrame());
-window.addEventListener('pagehide',()=>transport.pause());
+window.addEventListener('pagehide',()=>pause());
 async function registerOffline(){
   if(!('serviceWorker'in navigator)){ $('offline-status').textContent='Navegador sin modo offline';return; }
   try{

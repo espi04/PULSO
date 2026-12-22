@@ -283,7 +283,71 @@ def run_browser(p, browser_name, url, set_server_online):
     expect(d.locator('.practice')).not_to_have_class('practice is-focused')
     check(f'{browser_name}: exit works after a fullscreen rejection')
     denied.close()
+    run_v3(browser,browser_name,url)
     browser.close()
+
+def run_v3(browser,name,url):
+    c=browser.new_context(viewport={'width':1024,'height':1000})
+    c.add_init_script('''
+      if(!localStorage.getItem('pulso-preferences'))localStorage.setItem('pulso-preferences',JSON.stringify({countIn:false,autoFocus:false,loop:true,quiet:false}));
+      window.__wake={requests:0,releases:0,locks:[]};
+      Object.defineProperty(navigator,'wakeLock',{value:{request:async(type)=>{
+        if(type!=='screen')throw Error('wrong lock');window.__wake.requests++;
+        const lock=new EventTarget();lock.released=false;
+        lock.release=async()=>{if(!lock.released){lock.released=true;window.__wake.releases++;lock.dispatchEvent(new Event('release'));}};
+        window.__wake.locks.push(lock);return lock;
+      }}});
+    ''')
+    q=c.new_page();errors=[];q.on('pageerror',lambda e:errors.append(str(e)));q.goto(url)
+    expect(q.locator('.exercise-card')).to_have_count(3)
+    expect(q.locator('#drum-kit')).to_have_attribute('data-layout','photo')
+    check(f'{name}/v3: electronic kit has mesh heads, cymbal bells, hardware and two pedals',q.locator('.mesh-texture').count()==4 and q.locator('.cymbal-bell').count()==3 and q.locator('.kit-hardware path').count()==2 and q.locator('.hihat-controller').count()==1 and q.locator('.kick-pad rect.head').count()==1)
+    kick=q.locator('.kick-pad')
+    check(f'{name}/v3: idle kick is visibly yellow',kick.locator('.head').evaluate('el=>getComputedStyle(el).fill')=='rgb(255, 217, 107)')
+    kick.click()
+    expect(kick).to_have_class('drum kick-pad is-hit')
+    q.wait_for_function("document.querySelector('.kick-pad .strike-surface').getAttribute('transform') !== 'translate(0 0)'")
+    check(f'{name}/v3: manual kick lights and depresses its pedal',float(kick.locator('.impact-ring').get_attribute('opacity'))>0)
+    q.wait_for_timeout(450)
+    kick.click();expect(kick).to_have_class('drum kick-pad is-hit')
+    check(f'{name}/v3: successive manual hits restart the impact')
+    q.locator('.more-settings summary').click()
+    q.locator('#kit-layout').select_option('learning')
+    expect(q.locator('#drum-kit')).to_have_attribute('data-layout','learning')
+    original=kick.get_attribute('transform')
+    q.locator('#mirror-kit').check()
+    check(f'{name}/v3: alternate layout and mirror reposition the kit',kick.get_attribute('transform')!=original)
+    q.reload();expect(q.locator('.exercise-card')).to_have_count(3)
+    expect(q.locator('#drum-kit')).to_have_attribute('data-layout','learning')
+    q.locator('.more-settings summary').click();expect(q.locator('#mirror-kit')).to_be_checked()
+    check(f'{name}/v3: layout and mirror persist after reload')
+    q.locator('#kit-layout').select_option('photo');q.locator('#mirror-kit').uncheck()
+    q.locator('.exercise-card').nth(1).click()
+    q.locator('#play-button').click();q.wait_for_function('window.__wake.requests===1')
+    expect(q.locator('#wake-status')).to_have_text('Pantalla encendida durante la práctica')
+    check(f'{name}/v3: playing acquires a screen wake lock')
+    q.wait_for_function("document.querySelectorAll('.drum.is-hit').length>=2")
+    check(f'{name}/v3: simultaneous MIDI strikes illuminate multiple pieces')
+    q.wait_for_function("document.querySelector('.drum .impact-ring[opacity]:not([opacity=\"0\"])')")
+    check(f'{name}/v3: MIDI playback animates an impact ring')
+    q.locator('#play-button').click();q.wait_for_function('window.__wake.releases===1')
+    check(f'{name}/v3: pause releases the screen wake lock')
+    q.locator('#quiet-motion').check();q.locator('#play-button').click()
+    q.wait_for_function("document.querySelector('.drum.is-hit')")
+    check(f'{name}/v3: reduced motion preserves hit colors without moving parts',q.locator('.drum .strike-surface').evaluate_all("els=>els.every(e=>e.getAttribute('transform')==='translate(0 0)')") and q.locator('.impact-ring').evaluate_all("els=>els.every(e=>e.getAttribute('opacity')==='0')"))
+    q.locator('#play-button').click();q.locator('#quiet-motion').uncheck();q.locator('#loop').uncheck();q.locator('#to-bar').select_option('1');slider(q,'#speed',150)
+    q.locator('#play-button').click();expect(q.locator('#play-label')).to_have_text('Reproducir',timeout=5000)
+    q.wait_for_function('window.__wake.releases===window.__wake.requests')
+    check(f'{name}/v3: natural exercise end releases the wake lock')
+    q.locator('#loop').check();q.locator('#play-button').click();q.wait_for_function('window.__wake.requests>window.__wake.releases')
+    q.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    expect(q.locator('#play-label')).to_have_text('Reproducir');q.wait_for_function('window.__wake.releases===window.__wake.requests')
+    check(f'{name}/v3: leaving the page stops playback and releases the wake lock')
+    q.evaluate("() => { navigator.wakeLock.request=async()=>{throw new Error('battery policy')}; }")
+    q.locator('#play-button').click();expect(q.locator('#play-label')).to_have_text('Pausar')
+    expect(q.locator('#wake-status')).to_contain_text('No se pudo')
+    check(f'{name}/v3: rejected wake lock leaves audio and practice functional',not errors)
+    q.locator('#play-button').click();c.close()
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--browsers',nargs='+',default=['webkit']);parser.add_argument('--root',default='.')

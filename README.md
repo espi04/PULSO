@@ -1,15 +1,20 @@
 # Pulso · Batería paso a paso
 
-V2.1.2 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
+V3.0 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Para iPhone, iPad, Android y ordenador. Nombre de trabajo: **Pulso**.
 
 Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
 
 ## Qué incluye
 
+- Batería electrónica con parches de malla, aros, platos con relieve, soportes y dos pedales, siguiendo la fotografía de referencia. Distribución «Como la foto» o «Aprendizaje» y opción espejo persistentes.
+- Pedal de bombo amarillo desde el reposo, con iluminación de toda la placa al golpear; la guía del pie se coloca a su lado para no taparlo.
+- Impacto breve de cada golpe con pulso, compresión del pedal y oscilación pequeña de los platos, sincronizados con el reloj de audio. El modo de luz simple conserva el color sin animación.
+- Mantiene la pantalla encendida durante la reproducción mediante Screen Wake Lock cuando el navegador lo permite. Libera el bloqueo al pausar, terminar o salir; un rechazo no interrumpe el ejercicio.
+
 - Dos baquetas grandes sincronizadas con el reloj de audio: I para izquierda y D para derecha, ambas de color neutro marfil/gris. Cada baqueta espera cerca del último instrumento tocado, con un golpe corto y sin regresar al centro.
 - Guía visual de pedal para el bombo, sin asignarlo a una baqueta.
 - Manos sugeridas con mano guía configurable, alternancia de redobles en un mismo elemento y coordinación de golpes simultáneos.
-- Opción de ocultar baquetas y pedal; el modo de movimiento reducido usa posiciones estáticas.
+- Opción de ocultar baquetas y guía del pie; el modo de movimiento reducido usa posiciones estáticas.
 
 - Importación de archivos `.mid` / `.midi` con revisión de cada nota y su instrumento.
 - Ocho elementos de batería: bombo, caja, charles, dos toms, tom base, crash y ride.

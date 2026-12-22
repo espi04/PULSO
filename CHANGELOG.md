@@ -1,5 +1,15 @@
 # Cambios
 
+## 3.0.0 — 2026-12-22
+
+- Batería electrónica siguiendo la foto: cuatro pads con textura de malla y profundidad, tres platos, estructura y dos pedales.
+- Distribuciones «Como la foto» y «Aprendizaje», adaptables a vertical y horizontal, con opción espejo y preferencias guardadas.
+- Bombo en pedal amarillo visible desde el reposo, iluminación completa y guía de pie lateral.
+- Impacto guiado por reloj de audio: aro expansivo, movimiento corto de pad, oscilación leve de plato y presión de pedal. Compatible con golpes simultáneos y repetidos; desactivado en modo de luz simple.
+- Screen Wake Lock opcional durante reproducción, con liberación en pausa, fin y salida, manejo de permisos tardíos, cambios de visibilidad y rechazos del sistema.
+- Recursos sin conexión y versión de caché actualizados conservando ejercicios importados y preferencias.
+
+
 ## 2.1.2 — 2026-12-22
 
 - Selector de importación sin filtro de tipos: permite elegir MIDI que el teléfono identifica como datos genéricos u otro tipo de audio.

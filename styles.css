@@ -38,3 +38,38 @@ body.focus-open{overflow:hidden}body.focus-open .topbar,body.focus-open .library
 @media(max-width:760px){.stick-legend{font-size:11px;gap:15px}.stick-legend b{min-width:24px;height:24px;font-size:14px}.is-focused .stick-legend{gap:20px}}
 @media(max-height:500px) and (orientation:landscape){.practice.is-focused{grid-template-rows:32px 22px minmax(0,1fr) 40px;gap:2px}.is-focused .stick-legend{font-size:10px;gap:25px}.is-focused .stick-legend b{min-width:20px;height:20px;font-size:12px}.is-focused .stick-legend[hidden]{display:none}}
 .drumstick[data-target=rest]{opacity:.55}
+/* V3: electronic mesh pads, rubber cymbals and a clearly visible kick pedal. */
+.kit-hardware .rack-tube{fill:none;stroke:url(#kit-metal);stroke-width:19;stroke-linecap:round;stroke-linejoin:round}
+.kit-hardware .mount-tube{fill:none;stroke:url(#kit-metal);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.drum .shell{fill:#15121f;stroke:#ab3884;stroke-width:5}
+.drum .head{fill:url(#kit-mesh);stroke:#292532;stroke-width:12}
+.drum .mesh-texture{fill:url(#kit-mesh-texture);pointer-events:none}
+.drum .inner{stroke:#888091;stroke-width:1.5;fill:none}
+.drum .rim-bolt{fill:#d7cbdc;stroke:#514c5f;stroke-width:2}
+.drum .rim{stroke:var(--pad-color);fill:none}
+.drum .pad-label{fill:#282034;font-size:23px;font-weight:800;letter-spacing:1px;paint-order:stroke;stroke:#ede7f3;stroke-width:3px;stroke-linejoin:round}
+.drum .pad-sub{fill:#51415f;font-size:16px;font-weight:650;letter-spacing:1px}
+.cymbal-pad .shell{fill:#16121e;stroke:#37303f;stroke-width:2}
+.cymbal-pad .head{fill:url(#kit-rubber);stroke:#6f6478;stroke-width:3}
+.cymbal-pad .inner{stroke:#b0a0b7;opacity:.27}
+.cymbal-bell{fill:url(#kit-metal);stroke:#64576e;stroke-width:2}.cymbal-nut{fill:#c54a96;stroke:#ec9bca;stroke-width:2}
+.cymbal-pad .pad-label{fill:#fbf0ff;stroke:#24202d;stroke-width:5px;font-size:22px}
+.controller-shell{fill:#22202e;stroke:#65596f;stroke-width:4}.controller-plate{fill:url(#kit-pedal);stroke:#34313e;stroke-width:3}
+.controller-label{fill:#2c2436;text-anchor:middle;font-size:17px;font-weight:750}.controller-sub{fill:#494052;text-anchor:middle;font-size:14px}
+.drum .kick-head{fill:#ffd96b;stroke:#fae3a0;stroke-width:4}
+.kick-pad .shell{fill:#352b30;stroke:#a18a54;stroke-width:4}
+.kick-pad .pad-label{font-size:25px;stroke:none;fill:#33221b}.kick-pad .pad-sub{fill:#33221b;font-size:21px}
+.pedal-grip{fill:#302b37;stroke:#746575;stroke-width:2}.grip-line{stroke:#6a5a68;stroke-width:3}
+.drum.is-ready .head{stroke:var(--pad-color)}
+.drum.is-hit .head{fill:var(--pad-color);stroke:#fff4ff;stroke-width:9}
+.drum.is-hit .mesh-texture{opacity:.15}
+.drum.is-hit .pad-label{fill:#21152c;stroke:none}.drum.is-hit .pad-sub{fill:#21152c}
+.kick-pad.is-hit .pedal-grip{fill:#ffe495;stroke:#fff7d5}.kick-pad.is-hit .grip-line{stroke:#b68635}
+.drum .impact-ring{fill:none;stroke:var(--pad-color);stroke-width:7}
+.quiet-kit .impact-ring{display:none}
+.drum .guide-line{opacity:.32}.drum .cue-dot{stroke:#fff9fa;stroke-width:3}
+.hand-letter{text-anchor:middle}.pedal-guide .shoe-icon{fill:#eee4d0;stroke:#27172f;stroke-width:3}.pedal-guide.is-pressing .shoe-icon{fill:#fff6e3;stroke:#ffd96b}
+.wake-status{font-size:11px;color:#cbb6df;margin-top:8px;line-height:1.5}
+.practice.is-focused>.wake-status{display:none}
+#drum-kit.is-portrait .pad-label{font-size:27px;letter-spacing:.5px}#drum-kit.is-portrait .pad-sub{font-size:20px}
+#drum-kit.is-portrait .controller-label{font-size:20px}#drum-kit.is-portrait .controller-sub{font-size:18px}

@@ -1,5 +1,21 @@
 # Verificación de Pulso
 
+## V3.0 · Batería electrónica — 22 de diciembre de 2026
+
+**47 pruebas unitarias y 67 comprobaciones de navegador en WebKit aprobadas localmente** (53 de regresión + 14 nuevas, ejecutadas en dos sesiones sobre `dist/`).
+
+- Batería con cuatro parches de malla, tres platos con campana, estructura y dos pedales; bombo amarillo visible en reposo y golpe. Revisión visual de capturas de escritorio y teléfono vertical.
+- Animación de impacto manual y MIDI, golpes repetidos, golpes simultáneos, aro expansivo y compresión del pedal.
+- Modo de luz simple conserva color de golpe sin movimiento de piezas ni aro expansivo.
+- Distribución alternativa y espejo, con persistencia tras recargar.
+- Seis pruebas unitarias de Wake Lock: duplicados, pausa, permisos tardíos, pausa/reanudación rápida, visibilidad, ausencia de soporte, rechazo y liberación por el sistema.
+- Integración con Wake Lock simulado: adquisición en reproducción, liberación en pausa, fin natural y pagehide, y reproducción funcional ante un rechazo. La regresión usa la API real del navegador cuando está disponible.
+- Regresión completa: importación MIDI, mapeo, biblioteca persistente, sin conexión, bucles, baquetas estables, colores neutros, pantalla completa y vistas de iPhone, iPhone SE e iPad emuladas.
+- `npm run check` y `npm run build` correctos. GitHub Actions ejecuta la suite completa en Chromium y WebKit antes de desplegar.
+
+Las pruebas automatizadas no sustituyen una prueba de bloqueo real en un teléfono físico. El sistema puede negar o liberar Wake Lock por ahorro de batería; se informa sin bloquear el ejercicio. No se incorpora grabación MIDI ni reconocimiento de canciones.
+
+
 ## V2.1.2 · Importación móvil — 22 de diciembre de 2026
 
 **41 pruebas unitarias y 53 comprobaciones de navegador en WebKit aprobadas.**
