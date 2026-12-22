@@ -1,6 +1,6 @@
 /* Increment CACHE on each published release so all assets update together. */
 const PREFIX = 'pulso-' + self.registration.scope + '-';
-const CACHE = PREFIX + 'v2.1.1';
+const CACHE = PREFIX + 'v2.1.2';
 const ASSETS = ['./','./index.html','./styles.css','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./src/app.js','./src/focus.js','./src/presets.js','./src/sticking.js','./src/midi.js','./src/timeline.js','./src/audio.js','./src/kit.js','./src/storage.js','./exercises/01-primer-pulso.mid','./exercises/02-rock.mid','./exercises/03-octavos.mid'];
 const ownURLs = new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));

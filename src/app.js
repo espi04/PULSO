@@ -144,7 +144,16 @@ $('import-button').addEventListener('click',()=>$('midi-file').click());
 $('midi-file').addEventListener('change',async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   pause();
-  try{if(file.size>5*1024*1024)throw Error('Elige un MIDI de hasta 5 MB.');const parsed=parseMidi(await file.arrayBuffer(),file.name);openMapping(parsed,null);}
+  try{
+    if(file.size>5*1024*1024)throw Error('Elige un MIDI de hasta 5 MB.');
+    if(!file.size)throw Error('El archivo está vacío. Vuelve a descargarlo.');
+    const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
+    const prefix=new TextDecoder().decode(bytes.subarray(0,256)).trimStart();
+    if(bytes[0]===0x50&&bytes[1]===0x4b)throw Error('Este archivo es un ZIP. Descomprímelo y selecciona el archivo .mid o .midi que contiene.');
+    if(prefix.startsWith('%PDF'))throw Error('Este archivo es un PDF de partitura. Necesitas descargar el archivo MIDI (.mid o .midi).');
+    if(/^(?:<!doctype\s+html|<html|<head|<body)/i.test(prefix))throw Error('Has seleccionado una página web. Descarga el archivo MIDI desde la página de origen.');
+    const parsed=parseMidi(buffer,file.name);openMapping(parsed,null);
+  }
   catch(err){toast(err.message);}
 });
 function openMapping(ex,id){

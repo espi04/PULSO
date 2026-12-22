@@ -1,5 +1,5 @@
 {
-  "checks_passed": 45,
+  "checks_passed": 53,
   "checks": [
     "webkit: three original exercises and eight playable pads",
     "webkit: service worker installs under a repository subpath",
@@ -29,6 +29,14 @@
     "webkit: offline reload, persisted MIDI and playback work",
     "webkit: imported exercise can be deleted",
     "webkit: no uncaught JavaScript errors",
+    "webkit: actual import picker has no file-type restriction",
+    "webkit: MIDI opens with a generic binary MIME and uppercase extension",
+    "webkit: MIDI is validated by content with an unrecognized extension and MIME",
+    "webkit: mislabeled partitura.mid is rejected with a helpful message",
+    "webkit: mislabeled paquete.mid is rejected with a helpful message",
+    "webkit: mislabeled descarga.mid is rejected with a helpful message",
+    "webkit: mislabeled vacio.mid is rejected with a helpful message",
+    "webkit: invalid imports do not modify the exercise library",
     "webkit: sticks hold the last drum during a long silence",
     "webkit: pause preserves the held drum positions",
     "webkit: both sticks use the same neutral palette",

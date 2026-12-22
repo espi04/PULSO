@@ -1,5 +1,17 @@
 # Verificación de Pulso
 
+## V2.1.2 · Importación móvil — 22 de diciembre de 2026
+
+**41 pruebas unitarias y 53 comprobaciones de navegador en WebKit aprobadas.**
+
+- Retirado el filtro `accept` del selector: no excluye archivos MIDI por la extensión o por cómo el proveedor del teléfono declara su tipo MIME.
+- Se conserva la validación del contenido MIDI y el límite de 5 MB.
+- Prueba del selector real: abrir con el botón de importación, comprobar ausencia de filtro e importar un MIDI con extensión .MIDI y tipo genérico application/octet-stream.
+- Prueba adicional de un MIDI válido con extensión .bin y tipo audio/sp-midi.
+- Se rechazan PDF, ZIP, HTML y archivos vacíos renombrados como .mid con mensajes específicos, sin modificar la biblioteca.
+- La prueba de navegador no sustituye una comprobación en el selector nativo de un teléfono físico ni confirma la validez del archivo concreto del usuario.
+
+
 ## V2.1.1 · Baquetas estables y neutras — 22 de diciembre de 2026
 
 - **41 pruebas unitarias aprobadas**. Se comprueba que las baquetas permanezcan junto al último instrumento incluso a los 300 segundos, sin regresar al centro.

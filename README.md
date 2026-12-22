@@ -1,6 +1,6 @@
 # Pulso · Batería paso a paso
 
-V2.1.1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
+V2.1.2 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
 
 Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
 
@@ -64,6 +64,8 @@ El proyecto ya está publicado en `espi04/PULSO`. Los pasos anteriores sirven pa
 
 1. Descarga y, si viene en ZIP, descomprime el ejercicio MIDI. En iPhone, puedes hacerlo desde Archivos.
 2. Pulsa **Importar ejercicio MIDI** y selecciona un archivo `.mid` o `.midi`.
+El selector muestra todos los archivos para que iOS/Android no deshabiliten MIDI identificados como datos genéricos. Pulso comprueba el contenido al abrirlo, independientemente de su extensión o tipo MIME. Si se selecciona un ZIP, PDF, página web o archivo vacío, muestra cómo corregirlo.
+
 3. Comprueba nombre y asignaciones: por ejemplo, nota 36 → bombo, 38 → caja, 42 → charles. Las asignaciones se pueden corregir o dejar como «Omitir».
 4. Guarda el ejercicio y practica. **Instrumentos ↗** permite cambiar las asignaciones o eliminar un ejercicio importado.
 

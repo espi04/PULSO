@@ -1,5 +1,12 @@
 # Cambios
 
+## 2.1.2 — 2026-12-22
+
+- Selector de importación sin filtro de tipos: permite elegir MIDI que el teléfono identifica como datos genéricos u otro tipo de audio.
+- Validación del contenido MIDI conservada; mensajes específicos para ZIP, PDF, páginas web y archivos vacíos.
+- Pruebas del selector real y de archivos MIDI con MIME genérico o extensión no reconocida, además de entradas incorrectas renombradas como .mid.
+
+
 ## 2.1.1 — 2026-12-22
 
 - Baquetas y leyendas I/D en tonos neutros iguales, distintos de los colores de los instrumentos.
