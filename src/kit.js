@@ -1,4 +1,5 @@
 import { INSTRUMENTS } from './midi.js';
+import { stickPose } from './sticking.js';
 const NS = 'http://www.w3.org/2000/svg';
 const layout = {
   crash: { x: 180, y: 120, r: 79, type: 'cymbal', entry: [55, 30] },
@@ -35,7 +36,7 @@ export function createKit(svg, onHit) {
     const rim = el(cymbal ? 'ellipse' : 'circle', { cx:x, cy:y, ...(cymbal ? {rx:r+3,ry:r*.59+3}:{r:r+3}), class:'rim' },group);
     const name = el('text', {x,y:y+3,class:'pad-label'},group); name.textContent=label.toUpperCase();
     const sub = el('text', {x,y:y+23,class:'pad-sub'},group); sub.textContent=short;
-    if (id==='kick') el('path',{d:`M${x-13} ${y+75}h26l8 49h-42z`,fill:'#3c5647',stroke:'#7d9279','stroke-width':1},group);
+
     const guide = el('path',{d:`M${l.entry[0]} ${l.entry[1]}L${x} ${y-30}`,class:'guide-line','pointer-events':'none'},group);
     const dots = el('g',{'pointer-events':'none'},group);
     const trigger = () => onHit(id);
@@ -43,6 +44,23 @@ export function createKit(svg, onHit) {
     group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trigger();}});
     pads[id]={group,rim,guide,dots,layout:l,manualUntil:0};
   }
+  const overlay=el('g', {class:'limb-guide','pointer-events':'none','aria-hidden':'true'}, svg);
+  const sticks={};
+  for(const [limb,letter] of [['left','I'],['right','D']]){
+    const g=el('g',{class:`drumstick stick-${limb}`,'data-limb':limb},overlay);
+    el('line',{x1:0,y1:0,x2:0,y2:158,class:'stick-outline','stroke-linecap':'round'},g);
+    el('line',{x1:0,y1:0,x2:0,y2:158,class:'stick-wood','stroke-linecap':'round'},g);
+    el('line',{x1:0,y1:104,x2:0,y2:158,class:'stick-grip','stroke-linecap':'round'},g);
+    el('ellipse',{cx:0,cy:1,rx:9,ry:14,class:'stick-tip'},g);
+    const badge=el('g',{transform:'translate(0 133)'},g);
+    el('circle',{r:17,class:'hand-badge'},badge);
+    const text=el('text',{y:7,'text-anchor':'middle',class:'hand-letter'},badge);text.textContent=letter;
+    sticks[limb]=g;
+  }
+  const pedal=el('g',{class:'pedal-guide','data-limb':'foot'},overlay);
+  el('path',{d:'M-24-26 Q0-38 24-26 L30 37 Q0 50-30 37 Z',class:'pedal-base'},pedal);
+  el('path',{d:'M-15-23 Q0-38 15-23 L18 9 Q18 18 10 18 L-10 18 Q-18 18-18 9 Z',class:'shoe-icon'},pedal);
+  const footLabel=el('text',{y:35,'text-anchor':'middle',class:'foot-label'},pedal);footLabel.textContent='PIE';
   let portrait = false;
   const portraitPositions = {crash:[145,120],ride:[555,120],tom1:[260,280],tom2:[440,280],hihat:[105,430],snare:[285,490],floor:[555,480],kick:[395,700]};
   return {
@@ -56,7 +74,21 @@ export function createKit(svg, onHit) {
       }
     },
     flash(id){pads[id].manualUntil=performance.now()+140;},
-    render(events, now, ahead, enabled, quiet) {
+    render(events, now, ahead, enabled, quiet, showSticks=true) {
+      overlay.style.display=showSticks?'':'none';
+      if(showSticks){
+        const center=id=>portrait?{x:portraitPositions[id][0],y:portraitPositions[id][1]}:layout[id];
+        const target=id=>{const p=center(id);return {x:p.x,y:p.y-34};};
+        for(const limb of ['left','right']){
+          const rest=portrait?{x:limb==='left'?170:530,y:610}:{x:limb==='left'?260:730,y:400};
+          const pose=stickPose(events,limb,now,target,rest,quiet),g=sticks[limb];
+          g.setAttribute('transform',`translate(${pose.x} ${pose.y}) rotate(${limb==='left'?30:-30})`);
+          g.setAttribute('data-target',pose.instrument||'rest');g.classList.toggle('is-striking',pose.striking);
+        }
+        const p=center('kick'),footHit=events.some(e=>e.limb==='foot'&&e.at<=now&&now-e.at<.18);
+        pedal.setAttribute('transform',`translate(${p.x} ${p.y+82+(footHit&&!quiet?6:0)})`);
+        pedal.classList.toggle('is-pressing',footHit);pedal.style.opacity=enabled.has('kick')?'1':'.25';
+      }
       const byId=Object.fromEntries(INSTRUMENTS.map(x=>[x.id,[]]));
       for(const event of events) byId[event.instrument].push(event);
       for(const instrument of INSTRUMENTS){

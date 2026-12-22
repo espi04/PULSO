@@ -1,10 +1,15 @@
 # Pulso · Batería paso a paso
 
-V1.1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
+V2.1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Pensada para iPhone y iPad, también funciona en un ordenador. Nombre de trabajo: **Pulso**.
 
 Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
 
 ## Qué incluye
+
+- Dos baquetas grandes sincronizadas con el reloj de audio: I/turquesa para izquierda y D/rosa para derecha, con preparación, contacto y rebote.
+- Guía visual de pedal para el bombo, sin asignarlo a una baqueta.
+- Manos sugeridas con mano guía configurable, alternancia de redobles en un mismo elemento y coordinación de golpes simultáneos.
+- Opción de ocultar baquetas y pedal; el modo de movimiento reducido usa posiciones estáticas.
 
 - Importación de archivos `.mid` / `.midi` con revisión de cada nota y su instrumento.
 - Ocho elementos de batería: bombo, caja, charles, dos toms, tom base, crash y ride.
@@ -21,7 +26,7 @@ Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.c
 - Tres ejercicios originales incluidos: Primer pulso de Rumi, El groove de Mira y Los octavos de Zoey.
 - Tests unitarios e integración con navegador real. Despliegue de GitHub Pages mediante Actions.
 
-**Fuera de la V1:** importar o analizar canciones, sincronizar con MP3, escuchar/puntuar al alumno, grabar o conectar una batería electrónica. Leer las notas del MIDI de un ejercicio sí es necesario para guiarlo; no se realiza separación de audio ni reconocimiento de canciones.
+**Fuera de esta versión:** importar o analizar canciones, sincronizar con MP3, escuchar/puntuar al alumno, grabar o conectar una batería electrónica. Leer las notas del MIDI de un ejercicio sí es necesario para guiarlo; no se realiza separación de audio ni reconocimiento de canciones.
 
 ## Probar en el ordenador
 
@@ -75,6 +80,12 @@ Puedes descargar ejercicios desde [Groove Monkee](https://groovemonkee.com/pages
 - Los BPM mostrados son los iniciales multiplicados por la velocidad; si hay cambios de tempo se indica «variable».
 - Los golpes abiertos/cerrados de charles se representan en el mismo elemento. Los sonidos son una aproximación sintetizada, no un banco de muestras realista.
 
+## Baquetas y manos sugeridas
+
+Las baquetas son una propuesta de ejecución, no una transcripción de las manos de un baterista: un MIDI estándar no las indica. Por defecto el charles/ride usan la mano guía y la caja la contraria. Un redoble rápido en un mismo tambor alterna manos. Dos elementos simultáneos se asignan a manos distintas; el bombo siempre se representa con un pie. Cambia la mano guía a Izquierda en ajustes para invertir la propuesta.
+
+La animación y el sonido usan el mismo reloj. La punta de la baqueta llega al elemento en el instante programado, se prepara antes y rebota después. Las etiquetas I/D y el icono del pie acompañan al color. Las asignaciones se recalculan al silenciar instrumentos. Las capas MIDI que coinciden en el mismo elemento se representan con un solo golpe visual, conservando el audio original. Si coinciden más de dos elementos de mano, los adicionales conservan su iluminación y aparece una indicación para simplificar; no se dibujan manos adicionales.
+
 ## Pantalla de práctica
 
 Al pulsar Reproducir se abre el escenario automáticamente. Solo se ven batería, título, compás y controles de pausa, reinicio y salida. Pausar mantiene el escenario abierto; Salir detiene el ejercicio y recupera los ajustes. Escape también permite salir.
@@ -124,7 +135,8 @@ El test inicia y cierra su propio servidor, sirve la app en una subcarpeta como 
 | `src/midi.js` | Lector MIDI, asignaciones y conversiones de tiempo |
 | `src/timeline.js` | Posición, bucles y ventanas de eventos; funciones puras |
 | `src/audio.js` | Síntesis y transporte con reloj de audio |
-| `src/kit.js` | Batería SVG, señales y disposición vertical |
+| `src/kit.js` | Batería SVG, baquetas, pedal, señales y disposición vertical |
+| `src/sticking.js` | Asignación sugerida de manos y poses con reloj de audio |
 | `src/focus.js` | Modo de práctica y pantalla completa con alternativa |
 | `src/presets.js` | Nombres de ejercicios incluidos y migración de V1 |
 | `src/storage.js` | Persistencia local |

@@ -1,5 +1,15 @@
 # Cambios
 
+## 2.1.0 — 2026-12-22
+
+- Dos baquetas animadas con I/D, colores distintos y preparación/contacto/rebote al ritmo del ejercicio.
+- Pedal ilustrado para los golpes de bombo.
+- Asignación sugerida de manos para charles/caja, redobles y dos elementos simultáneos; mano guía configurable.
+- Capas de un mismo elemento se combinan visualmente; se avisa si un patrón pide más de dos manos simultáneas.
+- Controles para ocultar las guías; modo de movimiento reducido con posiciones estáticas.
+- Nuevas pruebas de asignación, poses exactas, pedal, persistencia y controles visuales.
+
+
 ## 1.1.0 — 2026-12-22
 
 - Pantalla de práctica automática con batería ampliada, pausa, reinicio y salida.

@@ -1,5 +1,17 @@
 # Verificación de Pulso
 
+## V2.1 · Baquetas — 22 de diciembre de 2026
+
+- **37 pruebas unitarias aprobadas**: incluye manos simultáneas, alternancia de redobles, mano guía invertida, bombo con pie, capas duplicadas y detección de patrones con más de dos elementos de mano simultáneos.
+- La posición de la punta en el instante exacto del golpe se comprueba para ambas manos; también preparación, rebote y representación sin movimiento.
+- El plan visual no modifica los eventos que alimentan el audio.
+- **41 comprobaciones de navegador aprobadas en WebKit**. La integración comprueba las dos baquetas I/D, el pedal coincidiendo con el bombo, mapeo charles/caja, inversión de mano guía, controles para ocultar guías y persistencia de ajustes.
+- Se revalidan modo de práctica, pantallas móviles, importación, bucles, offline y alternativas cuando se rechaza la pantalla completa.
+- Las asignaciones son sugerencias visuales: no hay información de manos en el MIDI ni evaluación de la técnica del alumno.
+
+Los resultados locales actualizados están en `validation/`; GitHub Actions ejecuta Chromium y WebKit antes de publicar. No se ha probado en un dispositivo iOS físico.
+
+
 ## V1.1 · Pop Stage — 22 de diciembre de 2026
 
 - **29 pruebas unitarias aprobadas**, incluidas migración de presets y conservación de asignaciones y nombres personalizados.

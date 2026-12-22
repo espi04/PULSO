@@ -37,9 +37,10 @@
         <div><div class="eyebrow" id="exercise-kind">EJERCICIO GUIADO</div><h2 id="exercise-title">Preparando el estudio…</h2><p id="exercise-detail" class="muted">Todo empieza con un pulso.</p></div>
         <button id="edit-button" class="text-button" disabled>Instrumentos ↗</button>
       </div>
+      <div id="stick-legend" class="stick-legend" aria-label="Guía de manos"><span class="left-hand"><b>I</b> Izquierda</span><span class="right-hand"><b>D</b> Derecha</span><span class="foot-hand"><b>↓</b> Pie · bombo</span></div>
       <div class="stage">
         <div class="stage-top"><span class="stage-tag"><span></span> BATERÍA · VISTA DEL BATERISTA</span><span id="bar-position">Compás 1 / 1</span></div>
-        <svg id="drum-kit" viewBox="0 0 1000 570" role="group" aria-label="Batería con ocho instrumentos. Los puntos se acercan y el aro se ilumina al tocar."></svg>
+        <svg id="drum-kit" viewBox="0 0 1000 570" role="group" aria-label="Batería con ocho instrumentos. Dos baquetas indican las manos sugeridas; el pedal indica el bombo. Los puntos se acercan y el instrumento se ilumina al tocar."></svg>
         <div class="countdown" id="countdown" hidden><span>PREPÁRATE</span><strong id="count-number">4</strong></div>
         <div class="stage-bottom"><span><i class="legend-dot"></i> El punto se acerca · <b>la luz marca el golpe</b></span><span id="playback-status" role="status">Listo para empezar</span></div>
       </div>
@@ -54,8 +55,10 @@
         <section class="setting-card"><label for="speed">VELOCIDAD <output id="speed-value">100%</output></label><input id="speed" type="range" min="25" max="150" step="5" value="100"><div class="range-labels"><span>Más despacio</span><span id="tempo-value">120 BPM</span></div></section>
         <section class="setting-card"><label for="lookahead">ANTICIPACIÓN <output id="lookahead-value">1,5 s</output></label><input id="lookahead" type="range" min="0.5" max="3" step="0.1" value="1.5"><div class="range-labels"><span>Ver el próximo golpe</span><span>Antes</span></div></section>
       </div>
-      <section class="instrument-section"><div class="section-line"><h3>Practica por partes</h3><span class="tiny">Toca un nombre para activar o silenciar</span></div><div id="instrument-toggles" class="instrument-toggles"></div></section>
+      <section class="instrument-section"><div class="section-line"><h3>Practica por partes</h3><span class="tiny">Toca un nombre para activar o silenciar</span></div><div id="instrument-toggles" class="instrument-toggles"></div><p id="sticking-note" class="notice" hidden></p></section>
       <details class="more-settings"><summary>Ajustes de práctica <span aria-hidden="true">＋</span></summary><div class="advanced-grid">
+        <label class="check-label"><input id="show-sticks" type="checkbox" checked> Mostrar baquetas y pedal</label>
+        <label>Mano guía <select id="lead-hand"><option value="right">Derecha</option><option value="left">Izquierda</option></select><small>Manos sugeridas. La mano guía lleva el charles.</small></label>
         <label class="check-label"><input id="auto-focus" type="checkbox" checked> Pantalla de práctica al empezar</label>
         <label class="check-label"><input id="count-in" type="checkbox" checked> Cuenta de entrada: 4 pulsos</label>
         <label class="check-label"><input id="quiet-motion" type="checkbox"> Luz simple, sin puntos en movimiento</label>
@@ -64,7 +67,7 @@
         <label>Volumen <input id="volume" type="range" min="0" max="100" value="65"></label>
         <label>Adelanto de la luz <span id="visual-offset-value">0 ms</span><input id="visual-offset" type="range" min="-300" max="300" step="10" value="0"><small>Positivo: la señal llega antes. Ajusta si sonido y luz no coinciden.</small></label>
       </div></details>
-      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V1.1 · POP STAGE</span></footer>
+      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V2.1 · BAQUETAS</span></footer>
     </section>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
@@ -77,7 +80,8 @@
     <div class="dialog-footer"><button id="delete-button" class="danger-button" hidden>Eliminar ejercicio</button><button id="save-import" class="primary-button">Guardar ejercicio</button></div>
   </dialog>
   <dialog id="help-dialog" aria-labelledby="help-title"><form method="dialog"><div class="dialog-header"><div><div class="eyebrow">BIENVENIDO A PULSO</div><h2 id="help-title">Tu batería, paso a paso.</h2></div><button class="icon-button" aria-label="Cerrar ayuda">×</button></div></form>
-    <ol class="help-steps"><li><b>Elige un ejercicio.</b> Prueba los incluidos o importa un archivo MIDI de batería.</li><li><b>Sigue los puntos.</b> Se acercan al centro de cada instrumento. Cuando llega el golpe, su aro se ilumina.</li><li><b>Empieza por una parte.</b> Silencia instrumentos, baja la velocidad y repite un fragmento.</li></ol>
+    <ol class="help-steps"><li><b>Elige un ejercicio.</b> Prueba los incluidos o importa un archivo MIDI de batería.</li><li><b>Sigue las baquetas.</b> Turquesa con I: mano izquierda. Rosa con D: mano derecha. La punta toca el instrumento al sonar. El bombo se sigue con el pie, en amarillo.</li><li><b>Empieza por una parte.</b> Silencia instrumentos, baja la velocidad y repite un fragmento.</li></ol>
+    <p>Las manos son una guía sugerida. Puedes cambiar la mano que lleva el charles en Ajustes de práctica → Mano guía.</p>
     <h3>Tu escenario, sin distracciones</h3><p>Al reproducir se abre una pantalla dedicada a la batería. Usa Pausar para descansar o Salir de la práctica para volver a los ajustes. En navegadores compatibles se activa pantalla completa. Si Safari no lo permite, se ocupa toda el área disponible; añadir la app a la pantalla de inicio permite ocultar las barras del navegador.</p>
     <h3>En iPhone o iPad</h3><p>Abre la dirección de la app en Safari. Pulsa Compartir → Añadir a pantalla de inicio. Tras la primera carga completa, los ejercicios guardados funcionan sin conexión.</p>
     <p class="notice">Usa el altavoz o auriculares con cable para empezar. Si utilizas Bluetooth, ajusta el adelanto de la luz para compensar el desfase.</p>

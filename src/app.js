@@ -5,14 +5,16 @@ import { eventsInWindow } from './timeline.js';
 import { createKit } from './kit.js';
 import { createFocusMode } from './focus.js';
 import { PRESETS, upgradePreset } from './presets.js';
+import { planSticking } from './sticking.js';
 const $ = id => document.getElementById(id);
 const audio = new DrumAudio();
-let exercises=[], current=null, events=[], pending=null, editingId=null, busy=false, frameId=null, reloadPending=false;
+let exercises=[], current=null, events=[], visualEvents=[], pending=null, editingId=null, busy=false, frameId=null, reloadPending=false;
 let enabled=new Set(INSTRUMENTS.map(x=>x.id));
-let preferences={speed:100,lookahead:1.5,volume:65,visualOffset:0,countIn:true,loop:true,autoFocus:true,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
+let preferences={speed:100,lookahead:1.5,volume:65,visualOffset:0,countIn:true,loop:true,autoFocus:true,showSticks:true,lead:'right',quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
 try {const saved=JSON.parse(localStorage.getItem('pulso-preferences')||'null'); if(saved){
   for(const [key,min,max] of [['speed',25,150],['lookahead',.5,3],['volume',0,100],['visualOffset',-300,300]]) if(Number.isFinite(saved[key])) preferences[key]=Math.max(min,Math.min(max,saved[key]));
-  for(const key of ['countIn','loop','quiet','autoFocus']) if(typeof saved[key]==='boolean') preferences[key]=saved[key];
+  for(const key of ['countIn','loop','quiet','autoFocus','showSticks']) if(typeof saved[key]==='boolean') preferences[key]=saved[key];
+  if(['left','right'].includes(saved.lead))preferences.lead=saved.lead;
 }}catch{/* Defaults if storage is unavailable. */}
 const persistPreferences=()=>{try{localStorage.setItem('pulso-preferences',JSON.stringify(preferences));}catch{/* Practice still works without preferences. */}};
 let toastTimer;
@@ -53,7 +55,13 @@ function select(ex){
   $('from-bar').value=1;$('to-bar').value=ex.bars;
   renderLibrary();renderToggles();updateSettings();renderFrame();
 }
+function updateSticking(){
+  const plan=planSticking(events.filter(e=>enabled.has(e.instrument)),preferences.lead);visualEvents=plan.events;
+  $('sticking-note').hidden=!plan.conflicts;
+  $('sticking-note').textContent=plan.conflicts?'Algunos momentos necesitan más de dos manos. Silencia un instrumento para simplificar la guía.':'';
+}
 function renderToggles(){
+  updateSticking();
   const used=new Set(events.map(e=>e.instrument));$('instrument-toggles').replaceChildren();
   for(const instrument of INSTRUMENTS.filter(x=>used.has(x.id))){
     const btn=document.createElement('button');btn.className='instrument-chip';btn.style.setProperty('--pad-color',instrument.color);
@@ -70,6 +78,8 @@ function updateSettings(){
   $('lookahead').value=preferences.lookahead;$('lookahead-value').textContent=`${preferences.lookahead.toFixed(1).replace('.',',')} s`;
   $('volume').value=preferences.volume;audio.setVolume(preferences.volume/100);
   $('visual-offset').value=preferences.visualOffset;$('visual-offset-value').textContent=`${preferences.visualOffset>0?'+':''}${preferences.visualOffset} ms`;
+  $('show-sticks').checked=preferences.showSticks;$('lead-hand').value=preferences.lead;
+  $('stick-legend').hidden=!preferences.showSticks;
   $('auto-focus').checked=preferences.autoFocus;$('count-in').checked=preferences.countIn;$('loop').checked=preferences.loop;$('quiet-motion').checked=preferences.quiet;
   if(current){const bpm=Math.round(60e6/current.tempoMap[0].us*preferences.speed/100);$('tempo-value').textContent=`${bpm} BPM${current.tempoMap.length>1?' variable':''}`;}
 }
@@ -79,9 +89,9 @@ function renderFrame(){
   const state=transport.state;
   let hits=[],now=audio.context?.currentTime||0;
   const visualNow=now+preferences.visualOffset/1000;
-  if(transport.session) hits=eventsInWindow(events,transport.session,visualNow-.19,visualNow+preferences.lookahead).filter(e=>enabled.has(e.instrument));
+  if(transport.session) hits=eventsInWindow(visualEvents,transport.session,visualNow-.7,visualNow+preferences.lookahead).filter(e=>enabled.has(e.instrument));
   kit.setPortrait(focusMode.active&&innerWidth<600&&innerHeight>innerWidth);
-  kit.render(hits,visualNow,preferences.lookahead,enabled,preferences.quiet);
+  kit.render(hits,visualNow,preferences.lookahead,enabled,preferences.quiet,preferences.showSticks);
   $('countdown').hidden=!state?.counting;
   if(state?.counting){const beat=transport.countClicks.filter(c=>c.at<=now).at(-1);$('count-number').textContent=String(beat?.number??4);}
   if(current){
@@ -122,9 +132,10 @@ $('exit-focus').addEventListener('click',()=>focusMode.exit());
 for(const [id,key] of [['speed','speed'],['lookahead','lookahead'],['volume','volume'],['visual-offset','visualOffset']]){
   $(id).addEventListener('input',()=>{if(key==='speed'&&transport.session)pause('Velocidad actualizada. Pulsa Reproducir para continuar.');preferences[key]=Number($(id).value);updateSettings();persistPreferences();renderFrame();});
 }
-for(const [id,key] of [['auto-focus','autoFocus'],['loop','loop'],['count-in','countIn'],['quiet-motion','quiet']]){
-  $(id).addEventListener('change',()=>{if(key==='loop'&&transport.session)pause();preferences[key]=$(id).checked;persistPreferences();renderFrame();});
+for(const [id,key] of [['show-sticks','showSticks'],['auto-focus','autoFocus'],['loop','loop'],['count-in','countIn'],['quiet-motion','quiet']]){
+  $(id).addEventListener('change',()=>{if(key==='loop'&&transport.session)pause();preferences[key]=$(id).checked;persistPreferences();updateSettings();renderFrame();});
 }
+$('lead-hand').addEventListener('change',()=>{if(transport.session)pause();preferences.lead=$('lead-hand').value;updateSticking();persistPreferences();renderFrame();});
 for(const id of ['from-bar','to-bar'])$(id).addEventListener('change',()=>{
   stop();if(Number($('from-bar').value)>Number($('to-bar').value)){if(id==='from-bar')$('to-bar').value=$('from-bar').value;else $('from-bar').value=$('to-bar').value;}renderFrame();
 });
