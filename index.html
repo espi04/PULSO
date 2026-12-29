@@ -24,18 +24,18 @@
       <div class="eyebrow">TU ESPACIO DE PRÁCTICA</div>
       <h1>Tu ritmo.<br>Tu poder.</h1>
       <p class="muted intro">Entra en escena.<br>Sigue la luz y toca a tu ritmo.</p>
-      <button id="import-button" class="import-button"><span aria-hidden="true">＋</span> Importar ejercicio MIDI</button>
+      <button id="import-button" class="import-button" data-parent-only><span aria-hidden="true">＋</span> Importar ejercicio MIDI</button>
       <input id="midi-file" type="file" hidden>
       <div class="library-heading"><h2>Mis ejercicios</h2><span id="exercise-count" class="tiny">0</span></div>
       <div id="exercise-list" class="exercise-list" aria-label="Ejercicios disponibles"></div>
-      <p class="library-note">Archivos .mid / .midi · hasta 5 MB<br>También puedes importar tus ejercicios de Groove Monkee.</p>
-      <a class="source-link" href="https://groovemonkee.com/pages/free-midi-loops" target="_blank" rel="noopener noreferrer">Buscar ejercicios gratuitos <span aria-hidden="true">↗</span></a>
+      <p class="library-note" data-parent-only>Archivos .mid / .midi · hasta 5 MB<br>También puedes importar tus ejercicios de Groove Monkee.</p>
+      <a class="source-link" data-parent-only href="https://groovemonkee.com/pages/free-midi-loops" target="_blank" rel="noopener noreferrer">Buscar ejercicios gratuitos <span aria-hidden="true">↗</span></a>
     </aside>
     <section class="practice" aria-labelledby="exercise-title">
       <div class="focus-heading"><div><span class="eyebrow">TU ESCENARIO</span><h2 id="focus-title">Tu ejercicio</h2></div><button id="exit-focus" class="focus-exit">Salir de la práctica ×</button></div>
       <div class="practice-heading">
         <div><div class="eyebrow" id="exercise-kind">EJERCICIO GUIADO</div><h2 id="exercise-title">Preparando el estudio…</h2><p id="exercise-detail" class="muted">Todo empieza con un pulso.</p></div>
-        <button id="edit-button" class="text-button" disabled>Instrumentos ↗</button>
+        <button id="edit-button" class="text-button" data-parent-only disabled>Instrumentos ↗</button>
       </div>
       <div id="stick-legend" class="stick-legend" aria-label="Guía de manos"><span class="left-hand"><b>I</b> Izquierda</span><span class="right-hand"><b>D</b> Derecha</span><span class="foot-hand"><b>↓</b> Pie · bombo</span></div>
       <div class="stage">
@@ -57,6 +57,7 @@
       </div>
       <section class="instrument-section"><div class="section-line"><h3>Practica por partes</h3><span class="tiny">Toca un nombre para activar o silenciar</span></div><div id="instrument-toggles" class="instrument-toggles"></div><p id="sticking-note" class="notice" hidden></p></section>
       <details class="more-settings"><summary>Ajustes de práctica <span aria-hidden="true">＋</span></summary><div class="advanced-grid">
+        <label class="check-label"><input id="parent-mode" type="checkbox"> Modo padres · Preparar ejercicios</label>
         <label>Distribución de batería <select id="kit-layout"><option value="photo">Como la foto</option><option value="learning">Aprendizaje</option></select></label>
         <label class="check-label"><input id="mirror-kit" type="checkbox"> Batería en espejo (zurdos)</label>
         <label class="check-label"><input id="show-sticks" type="checkbox" checked> Mostrar baquetas y pedal</label>
@@ -66,14 +67,50 @@
         <label class="check-label"><input id="quiet-motion" type="checkbox"> Luz simple, sin animación ni puntos en movimiento</label>
         <label>Desde compás <select id="from-bar" aria-label="Desde compás"></select></label>
         <label>Hasta compás <select id="to-bar" aria-label="Hasta compás"></select></label>
-        <label>Volumen <input id="volume" type="range" min="0" max="100" value="65"></label>
+        <label>Volumen de batería <input id="volume" type="range" min="0" max="100" value="65"></label>
         <label>Adelanto de la luz <span id="visual-offset-value">0 ms</span><input id="visual-offset" type="range" min="-300" max="300" step="10" value="0"><small>Positivo: la señal llega antes. Ajusta si sonido y luz no coinciden.</small></label>
       </div></details>
+      <section id="parent-tools" class="parent-tools" hidden>
+        <div class="section-line"><h3>Preparar ejercicios</h3><span class="tiny">Modo padres activado · sin código</span></div>
+        <div class="parent-actions"><button id="open-pattern" class="parent-button">Editar manos y patrones</button><button id="create-pattern" class="parent-button">Crear patrón</button></div>
+        <details class="parent-audio"><summary>Música de fondo</summary><p id="audio-file-name" class="audio-name">Sin música de fondo</p>
+          <button id="add-audio" class="parent-button">Añadir o cambiar audio</button><input id="audio-file" type="file" hidden>
+          <p class="tiny">Importa tu instrumental sin voz. MP3 o WAV recomendados · hasta 25 MB y 10 minutos. Se guarda en este dispositivo.</p>
+          <div id="audio-settings" hidden><div class="advanced-grid">
+            <label class="check-label"><input id="audio-enabled" type="checkbox" checked> Reproducir música con el ejercicio</label>
+            <label>Inicio en el audio (s)<input id="audio-offset" type="number" min="-120" max="120" step="0.01" value="0"><small>Positivo: omitir introducción del audio. Negativo: la música entra después.</small></label>
+            <label>Ajuste de tempo del audio (%)<input id="audio-ratio" type="number" min="50" max="200" step="0.1" value="100"><small>100 % para audio y MIDI de la misma versión. Ajusta si se separan al avanzar.</small></label>
+            <label>Volumen de música<input id="audio-volume" type="range" min="0" max="100" value="60"></label>
+          </div><div class="parent-actions"><button id="save-audio" class="parent-button">Guardar sincronización</button><button id="remove-audio" class="text-button">Retirar audio</button></div></div>
+          <p class="tiny">Comprueba inicio y final. Cambiar la velocidad también cambia el tono del audio. La app reproduce el archivo tal como lo importas; no elimina voces.</p>
+        </details>
+        <div class="advanced-grid">
+          <label>Aviso antes del golpe <output id="cue-before-value">0,6 s</output><input id="cue-before" type="range" min="0.15" max="1.5" step="0.05" value="0.6"></label>
+          <label>Intensidad de la señal <output id="cue-strength-value">80 %</output><input id="cue-strength" type="range" min="20" max="100" step="5" value="80"></label>
+        </div><p class="tiny">El halo anuncia la pieza; el pulso marca el golpe. Adapta el aviso y el brillo a la comodidad de quien toca.</p>
+      </section>
       <p id="wake-status" class="wake-status" role="status" hidden></p>
-      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V3.0 · BATERÍA ELECTRÓNICA</span></footer>
+      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V4.0 · CREA TU RITMO</span></footer>
     </section>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="create-dialog" aria-labelledby="create-title"><form method="dialog"><div class="dialog-header"><h2 id="create-title">Crear mi patrón</h2><button class="icon-button" aria-label="Cancelar creación">×</button></div></form>
+    <label class="field-label" for="create-name">Nombre</label><input id="create-name" class="text-input" maxlength="100" value="Mi patrón">
+    <div class="advanced-grid"><label>Compases<input id="create-bars" type="number" min="1" max="64" value="4"></label><label>Tempo (BPM)<input id="create-bpm" type="number" min="30" max="240" value="80"></label></div>
+    <button id="create-submit" class="primary-button">Abrir editor vacío</button>
+  </dialog>
+  <dialog id="pattern-dialog" aria-labelledby="pattern-title"><form method="dialog"><div class="dialog-header"><div><div class="eyebrow">MODO PADRES</div><h2 id="pattern-title">Manos y patrones</h2></div><button class="icon-button" aria-label="Cancelar edición">×</button></div></form>
+    <label class="field-label" for="pattern-name">Nombre del ejercicio</label><input id="pattern-name" class="text-input" maxlength="100">
+    <div class="advanced-grid"><label>Patrón empieza en<select id="source-start"></select></label><label>Longitud del patrón<select id="pattern-length"><option value="1">1 compás</option><option value="2">2 compases</option><option value="4">4 compases</option><option value="8">8 compases</option></select></label></div>
+    <div class="editor-navigation"><button id="editor-prev" class="parent-button" aria-label="Compás anterior">←</button><strong id="editor-bar-label"></strong><button id="editor-next" class="parent-button" aria-label="Compás siguiente">→</button></div>
+    <div id="moment-picker" class="moment-picker" role="group" aria-label="Momentos del compás"></div>
+    <h3 id="moment-label">Golpes juntos</h3><div id="moment-instruments"></div>
+    <p id="hand-conflict" class="notice" role="status" hidden></p>
+    <div class="parent-actions"><button id="undo-pattern" class="parent-button">Deshacer</button><button id="reset-hands" class="parent-button">Manos automáticas</button><button id="preview-pattern" class="parent-button">Escuchar lento</button></div>
+    <label class="field-label" for="pattern-scope">Aplicar los cambios a</label><select id="pattern-scope"><option value="this">Solo este patrón</option><option value="all">Todas sus repeticiones</option><option value="selected">Elegir repeticiones</option></select>
+    <p id="repeat-summary" class="tiny"></p><div id="pattern-matches" hidden></div>
+    <p id="editor-message" role="status"></p><button id="pattern-save" class="primary-button">Guardar ejercicio</button>
+  </dialog>
   <dialog id="import-dialog" aria-labelledby="import-title"><form method="dialog"><div class="dialog-header"><div><div class="eyebrow">PREPARAR EJERCICIO</div><h2 id="import-title">Revisa los instrumentos</h2></div><button class="icon-button" aria-label="Cerrar">×</button></div></form>
     <p class="muted">Comprueba a qué parte de la batería corresponde cada nota. Puedes omitir las que no quieras practicar.</p>
     <label class="field-label" for="import-name">Nombre del ejercicio</label><input id="import-name" class="text-input" maxlength="100">
@@ -90,7 +127,7 @@
     <p>Durante la reproducción Pulso solicita mantener la pantalla encendida. Se libera al pausar, terminar o salir de la app. Si el navegador o el ahorro de batería lo impiden, amplía el tiempo de bloqueo en los ajustes del dispositivo.</p>
     <h3>En iPhone o iPad</h3><p>Abre la dirección de la app en Safari. Pulsa Compartir → Añadir a pantalla de inicio. Tras la primera carga completa, los ejercicios guardados funcionan sin conexión.</p>
     <p class="notice">Usa el altavoz o auriculares con cable para empezar. Si utilizas Bluetooth, ajusta el adelanto de la luz para compensar el desfase.</p>
-    <h3>Sobre tus ejercicios</h3><p>Se guardan en este navegador. Conserva los MIDI originales: borrar los datos de Safari también elimina los ejercicios importados.</p>
+    <h3>Modo padres</h3><p>Actívalo en Ajustes de práctica para importar, crear y editar ejercicios o añadir música de fondo. En el editor, elige un momento y activa sus piezas y manos. Puedes aplicar un patrón a sus repeticiones; cerrar sin guardar descarta los cambios. La música y las señales se coordinan al pausar, repetir y cambiar la velocidad. No se incluyen canciones nuevas.</p><h3>Sobre tus ejercicios</h3><p>Se guardan en este navegador. Conserva los MIDI originales: borrar los datos de Safari también elimina los ejercicios importados.</p>
     <p>Pulso guía ejercicios; no analiza canciones, no escucha lo que tocas y no puntúa los golpes. Los sonidos son sintetizados. Los tres ejercicios incluidos son originales de Pulso.</p>
     <form method="dialog"><button class="primary-button">Entendido, vamos a tocar</button></form>
   </dialog>

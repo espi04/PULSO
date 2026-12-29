@@ -36,6 +36,7 @@ def import_file(page, path, title):
 def run_browser(p, browser_name, url, set_server_online):
     browser = getattr(p, browser_name).launch(headless=True)
     context = browser.new_context(viewport={'width':1440,'height':1000})
+    context.add_init_script("sessionStorage.setItem('pulso-parent-mode','true');")
     # Observe the actual Web Audio calls; original methods remain in place.
     context.add_init_script('''
       window.__audioStarts = [];
@@ -198,6 +199,7 @@ def run_browser(p, browser_name, url, set_server_online):
     check(f'{browser_name}: no uncaught JavaScript errors',not errors)
     context.close()
     imports=browser.new_context(viewport={'width':390,'height':844})
+    imports.add_init_script("sessionStorage.setItem('pulso-parent-mode','true');")
     ip=imports.new_page();ip.goto(url);expect(ip.locator('.exercise-card')).to_have_count(3)
     with ip.expect_file_chooser() as picker:
         ip.locator('#import-button').click()
@@ -220,6 +222,7 @@ def run_browser(p, browser_name, url, set_server_online):
     check(f'{browser_name}: invalid imports do not modify the exercise library',ip.locator('.exercise-card').count()==3)
     imports.close()
     steady=browser.new_context(viewport={'width':1024,'height':768})
+    steady.add_init_script("sessionStorage.setItem('pulso-parent-mode','true');")
     steady.add_init_script("localStorage.setItem('pulso-preferences',JSON.stringify({countIn:false,autoFocus:false,loop:false}));")
     st=steady.new_page();st.goto(url);expect(st.locator('.exercise-card')).to_have_count(3)
     midi_bytes=subprocess.check_output(['node','--input-type=module','-e',"import {makeMidi} from './scripts/midi-fixture.mjs'; process.stdout.write(makeMidi({bars:8,notes:[{tick:0,note:36},{tick:0,note:38},{tick:0,note:42}]}));"],cwd=PROJECT)
@@ -284,6 +287,7 @@ def run_browser(p, browser_name, url, set_server_online):
     check(f'{browser_name}: exit works after a fullscreen rejection')
     denied.close()
     run_v3(browser,browser_name,url)
+    run_v4(browser,browser_name,url,set_server_online)
     browser.close()
 
 def run_v3(browser,name,url):
@@ -348,6 +352,93 @@ def run_v3(browser,name,url):
     expect(q.locator('#wake-status')).to_contain_text('No se pudo')
     check(f'{name}/v3: rejected wake lock leaves audio and practice functional',not errors)
     q.locator('#play-button').click();c.close()
+
+def run_v4(browser,name,url,set_server_online=None):
+    import io,wave
+    c=browser.new_context(viewport={'width':390,'height':844},has_touch=True)
+    c.add_init_script("""
+      if(!localStorage.getItem('pulso-preferences'))localStorage.setItem('pulso-preferences',JSON.stringify({countIn:false,autoFocus:false,loop:true,quiet:false}));
+      window.__backingStarts=[];window.__backingStops=0;
+      const p=AudioBufferSourceNode.prototype,old=p.start,stop=p.stop;
+      p.start=function(...args){if(args.length===3){this.__backing=true;window.__backingStarts.push({at:args[0],offset:args[1],duration:args[2],rate:this.playbackRate.value,now:this.context.currentTime});}return old.apply(this,args);};
+      p.stop=function(...args){if(this.__backing&&args[0]===undefined)window.__backingStops++;return stop.apply(this,args);};
+    """)
+    q=c.new_page();errors=[];q.on('pageerror',lambda e:errors.append(str(e)));q.goto(url)
+    expect(q.locator('.exercise-card')).to_have_count(3)
+    expect(q.locator('#import-button')).not_to_be_visible();expect(q.locator('#edit-button')).not_to_be_visible();expect(q.locator('#parent-tools')).not_to_be_visible()
+    check(f'{name}/v4: preparation tools are hidden until parent mode is activated')
+    q.locator('.more-settings summary').click();q.locator('#parent-mode').check()
+    expect(q.locator('#parent-tools')).to_be_visible();expect(q.locator('#import-button')).to_be_visible()
+    check(f'{name}/v4: parent mode activates without code')
+    q.locator('#open-pattern').click();q.locator('.moment-button[data-tick="480"]').click();q.locator('[data-hand-pad=snare]').select_option('right');q.locator('#pattern-save').click()
+    q.locator('#open-pattern').click();q.locator('.moment-button[data-tick="480"]').click();expect(q.locator('[data-hand-pad=snare]')).to_have_value('right');q.get_by_role('button',name='Cancelar edición').click()
+    check(f'{name}/v4: bundled exercises also accept and save manual hands')
+    q.locator('#create-pattern').click();q.locator('#create-name').fill('Patrón propio');q.locator('#create-bars').fill('4');q.locator('#create-bpm').fill('120');q.locator('#create-submit').click()
+    expect(q.locator('#pattern-dialog')).to_be_visible()
+    q.locator('[data-pad=snare]').click();q.locator('[data-hand-pad=snare]').select_option('left')
+    q.locator('[data-pad=hihat]').click();q.locator('[data-hand-pad=hihat]').select_option('left')
+    expect(q.locator('#hand-conflict')).to_be_visible()
+    q.locator('[data-hand-pad=hihat]').select_option('right')
+    expect(q.locator('#hand-conflict')).not_to_be_visible()
+    q.locator('[data-pad=kick]').click();expect(q.locator('[data-hand-pad=kick]')).to_be_disabled()
+    check(f'{name}/v4: simultaneous strikes have editable hands, conflict warning and fixed kick foot')
+    q.locator('[data-pad=tom1]').click();q.locator('#undo-pattern').click();expect(q.locator('[data-pad=tom1]')).to_have_attribute('aria-pressed','false')
+    check(f'{name}/v4: undo restores the previous pattern')
+    q.locator('#pattern-scope').select_option('all');q.locator('#pattern-save').click();expect(q.locator('#pattern-dialog')).not_to_be_visible()
+    expect(q.locator('#exercise-title')).to_have_text('Patrón propio');expect(q.locator('.exercise-card')).to_have_count(4)
+    check(f'{name}/v4: new patterns are saved and applied to all matching blank bars')
+    q.locator('#open-pattern').click();q.locator('#source-start').select_option('2');expect(q.locator('[data-hand-pad=snare]')).to_have_value('left')
+    q.locator('[data-hand-pad=snare]').select_option('right');q.locator('#pattern-scope').select_option('selected')
+    for box in q.locator('#pattern-matches input:not(:disabled)').all():box.uncheck()
+    q.locator('#pattern-matches input[value="4"]').check();q.locator('#pattern-save').click()
+    q.locator('#open-pattern').click();expect(q.locator('[data-hand-pad=snare]')).to_have_value('left');q.locator('#source-start').select_option('2');expect(q.locator('[data-hand-pad=snare]')).to_have_value('right');q.locator('#source-start').select_option('3');expect(q.locator('[data-hand-pad=snare]')).to_have_value('left');q.locator('#source-start').select_option('4');expect(q.locator('[data-hand-pad=snare]')).to_have_value('right')
+    check(f'{name}/v4: selected repetitions change while other occurrences are preserved')
+    q.locator('#reset-hands').click();expect(q.locator('[data-hand-pad=snare]')).to_have_value('auto');q.locator('#undo-pattern').click();expect(q.locator('[data-hand-pad=snare]')).to_have_value('right')
+    q.locator('#preview-pattern').click();expect(q.locator('#preview-pattern')).to_have_text('Detener escucha');q.locator('#preview-pattern').click()
+    check(f'{name}/v4: slow pattern audition starts and stops')
+    check(f'{name}/v4: phone editor fits the viewport',q.locator('#pattern-dialog').evaluate('el=>el.scrollWidth<=el.clientWidth+1'))
+    q.screenshot(path=str(RESULTS/f'{name}-parent-editor.png'))
+    q.get_by_role('button',name='Cancelar edición').click();q.reload();expect(q.locator('.exercise-card')).to_have_count(4)
+    q.locator('.exercise-card').filter(has_text='Patrón propio').click();q.locator('#open-pattern').click();q.locator('#source-start').select_option('4');expect(q.locator('[data-hand-pad=snare]')).to_have_value('right');q.get_by_role('button',name='Cancelar edición').click()
+    check(f'{name}/v4: created patterns and manual hands persist after reload')
+    stream=io.BytesIO()
+    with wave.open(stream,'wb') as wav:wav.setnchannels(1);wav.setsampwidth(2);wav.setframerate(44100);wav.writeframes(bytes(44100*2*12))
+    q.locator('.parent-audio summary').click();q.locator('#audio-file').set_input_files({'name':'prueba-silencio.wav','mimeType':'audio/wav','buffer':stream.getvalue()})
+    expect(q.locator('#audio-file-name')).to_have_text('prueba-silencio.wav')
+    q.locator('#audio-offset').fill('0.2');q.locator('#audio-ratio').fill('104');q.locator('#save-audio').click()
+    q.locator('#play-button').click();expect(q.locator('#play-label')).to_have_text('Pausar');q.wait_for_function('window.__backingStarts.length>0')
+    item=q.evaluate('window.__backingStarts[0]')
+    check(f'{name}/v4: local WAV plays on the MIDI clock with the saved alignment',abs(item['offset']-.2)<.00001 and abs(item['rate']-1.04)<.00001 and item['at']>=item['now'])
+    q.wait_for_function("[...document.querySelectorAll('.drum')].some(e=>+e.dataset.cue>0.1&&+e.querySelector('.pre-hit-halo').getAttribute('opacity')>0)")
+    check(f'{name}/v4: bright preparatory halo appears before a hit')
+    q.locator('#play-button').click();q.wait_for_function('window.__backingStops>0');position=q.locator('#elapsed').inner_text();q.wait_for_timeout(200);assert position==q.locator('#elapsed').inner_text()
+    check(f'{name}/v4: pause cancels background audio and holds exercise position')
+    q.locator('#play-button').click();q.wait_for_function('window.__backingStarts.length>1');q.locator('#play-button').click()
+    q.locator('.more-settings summary').click();slider(q,'#speed',50);q.locator('#play-button').click();q.wait_for_function('window.__backingStarts.some(x=>Math.abs(x.rate-.52)<.00001)')
+    check(f'{name}/v4: resumed audio follows a slower exercise rate')
+    q.locator('#play-button').click();q.reload();expect(q.locator('.exercise-card')).to_have_count(4);q.locator('.exercise-card').filter(has_text='Patrón propio').click()
+    expect(q.locator('#audio-file-name')).to_have_text('prueba-silencio.wav');q.locator('#play-button').click();q.wait_for_function('window.__backingStarts.length>0');q.locator('#play-button').click()
+    check(f'{name}/v4: audio file and synchronization settings persist across reload')
+    q.locator('.more-settings summary').click();q.locator('#from-bar').select_option('2');q.locator('#to-bar').select_option('2');slider(q,'#speed',150);q.locator('#count-in').check()
+    q.evaluate('window.__backingStarts=[]');q.locator('#play-button').click();expect(q.locator('#countdown')).to_be_visible();q.wait_for_timeout(150)
+    check(f'{name}/v4: music waits silently during the count-in',q.evaluate('window.__backingStarts.length')==0)
+    q.wait_for_function('window.__backingStarts.length>=2');q.locator('#play-button').click();parts=q.evaluate('window.__backingStarts.slice(0,2)')
+    check(f'{name}/v4: audio loops the selected bar at the exact transport boundaries',abs(parts[0]['offset']-2.28)<.00001 and abs(parts[0]['rate']-1.56)<.00001 and abs(parts[1]['at']-parts[0]['at']-4/3)<.00001)
+    if set_server_online:
+        set_server_online(False)
+        try:
+            q.reload();expect(q.locator('.exercise-card')).to_have_count(4);q.locator('.exercise-card').filter(has_text='Patrón propio').click();q.locator('#play-button').click();q.wait_for_function('window.__backingStarts.length>0');q.locator('#play-button').click()
+            check(f'{name}/v4: offline reload plays the saved background audio and user pattern')
+        finally:set_server_online(True)
+    else:
+        q.reload();expect(q.locator('.exercise-card')).to_have_count(4);q.locator('.exercise-card').filter(has_text='Patrón propio').click()
+    q.locator('.parent-audio summary').click();q.locator('#audio-file').set_input_files({'name':'falso.wav','mimeType':'audio/wav','buffer':b'not audio'})
+    expect(q.locator('#toast')).to_contain_text('no se reconoce');expect(q.locator('#audio-file-name')).to_have_text('prueba-silencio.wav')
+    q.locator('#remove-audio').click();expect(q.locator('#audio-file-name')).to_have_text('Sin música de fondo')
+    check(f'{name}/v4: invalid audio preserves the existing file and removal works')
+    q.locator('.more-settings summary').click();q.locator('#parent-mode').uncheck();expect(q.locator('#parent-tools')).not_to_be_visible();expect(q.locator('#edit-button')).not_to_be_visible()
+    check(f'{name}/v4: leaving parent mode hides editing tools without deleting exercises',q.locator('.exercise-card').count()==4 and not errors)
+    c.close()
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--browsers',nargs='+',default=['webkit']);parser.add_argument('--root',default='.')

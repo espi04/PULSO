@@ -1,8 +1,5 @@
 {
-  "version": "3.0.0",
-  "browser": "WebKit",
-  "execution": "53 regression checks + 14 V3 checks, separate runs against dist/",
-  "checks_passed": 67,
+  "checks_passed": 87,
   "checks": [
     "webkit: three original exercises and eight playable pads",
     "webkit: service worker installs under a repository subpath",
@@ -70,6 +67,28 @@
     "webkit/v3: reduced motion preserves hit colors without moving parts",
     "webkit/v3: natural exercise end releases the wake lock",
     "webkit/v3: leaving the page stops playback and releases the wake lock",
-    "webkit/v3: rejected wake lock leaves audio and practice functional"
-  ]
+    "webkit/v3: rejected wake lock leaves audio and practice functional",
+    "webkit/v4: preparation tools are hidden until parent mode is activated",
+    "webkit/v4: parent mode activates without code",
+    "webkit/v4: bundled exercises also accept and save manual hands",
+    "webkit/v4: simultaneous strikes have editable hands, conflict warning and fixed kick foot",
+    "webkit/v4: undo restores the previous pattern",
+    "webkit/v4: new patterns are saved and applied to all matching blank bars",
+    "webkit/v4: selected repetitions change while other occurrences are preserved",
+    "webkit/v4: slow pattern audition starts and stops",
+    "webkit/v4: phone editor fits the viewport",
+    "webkit/v4: created patterns and manual hands persist after reload",
+    "webkit/v4: local WAV plays on the MIDI clock with the saved alignment",
+    "webkit/v4: bright preparatory halo appears before a hit",
+    "webkit/v4: pause cancels background audio and holds exercise position",
+    "webkit/v4: resumed audio follows a slower exercise rate",
+    "webkit/v4: audio file and synchronization settings persist across reload",
+    "webkit/v4: music waits silently during the count-in",
+    "webkit/v4: audio loops the selected bar at the exact transport boundaries",
+    "webkit/v4: offline reload plays the saved background audio and user pattern",
+    "webkit/v4: invalid audio preserves the existing file and removal works",
+    "webkit/v4: leaving parent mode hides editing tools without deleting exercises"
+  ],
+  "version": "4.0.0",
+  "browser": "WebKit"
 }

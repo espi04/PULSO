@@ -1,10 +1,18 @@
 # Pulso · Batería paso a paso
 
-V3.0 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Para iPhone, iPad, Android y ordenador. Nombre de trabajo: **Pulso**.
+V4.0 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Para iPhone, iPad, Android y ordenador. Nombre de trabajo: **Pulso**.
 
 Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
 
 ## Qué incluye
+
+- Modo padres en Ajustes de práctica, sin contraseña. La importación, el editor y la creación permanecen ocultos en la pantalla habitual. Se conserva solo durante la sesión del navegador.
+- Editor por momentos de un compás: añadir/quitar piezas simultáneas, asignar izquierda/derecha/automática y conservar el bombo al pie. Aviso de conflictos, escucha a media velocidad, deshacer (20 cambios), restablecer manos automáticas y guardar.
+- Patrones de 1, 2, 4 u 8 compases; identificación por ritmo y piezas, sin depender de las manos. Aplicar a esta aparición, a todas o a repeticiones seleccionadas, sin solapar bloques. También se editan los ejercicios incluidos.
+- Crear ejercicios vacíos en 4/4 de 1–64 compases y 30–240 BPM. El usuario añade sus golpes; no se añaden canciones nuevas.
+- Audio de fondo local por ejercicio, sin descargas externas: hasta 25 MB y 10 minutos, MP3/WAV recomendados según decodificación del navegador. Se guarda como datos binarios en IndexedDB, conservando el esquema anterior y los ejercicios existentes.
+- Música y MIDI usan el mismo reloj de audio: cuenta de entrada, inicio/pausa/reanudación, fragmentos, bucles y cambios de velocidad. Ajuste de inicio de −120 a 120 s, relación de tempo de 50–200 % y volumen independiente. La app no reconoce canciones, elimina voces ni ajusta automáticamente versiones distintas. **Cambiar la velocidad también cambia el tono del acompañamiento.**
+- Halo de preparación de toda la pieza, separado del impacto: anticipación de 0,15–1,5 s e intensidad de 20–100 %, configurables en modo padres. Luz simple conserva el aviso sin animación espacial. Son ajustes de uso individual, no parámetros clínicamente validados.
 
 - Batería electrónica con parches de malla, aros, platos con relieve, soportes y dos pedales, siguiendo la fotografía de referencia. Distribución «Como la foto» o «Aprendizaje» y opción espejo persistentes.
 - Pedal de bombo amarillo desde el reposo, con iluminación de toda la placa al golpear; la guía del pie se coloca a su lado para no taparlo.
@@ -31,7 +39,7 @@ Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.c
 - Tres ejercicios originales incluidos: Primer pulso de Rumi, El groove de Mira y Los octavos de Zoey.
 - Tests unitarios e integración con navegador real. Despliegue de GitHub Pages mediante Actions.
 
-**Fuera de esta versión:** importar o analizar canciones, sincronizar con MP3, escuchar/puntuar al alumno, grabar o conectar una batería electrónica. Leer las notas del MIDI de un ejercicio sí es necesario para guiarlo; no se realiza separación de audio ni reconocimiento de canciones.
+**Fuera de esta versión:** analizar canciones, escuchar/puntuar al alumno, grabar o conectar una batería electrónica. Leer las notas del MIDI de un ejercicio sí es necesario para guiarlo; no se realiza separación de audio ni reconocimiento de canciones.
 
 ## Probar en el ordenador
 

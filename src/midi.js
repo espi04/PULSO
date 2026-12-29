@@ -124,7 +124,7 @@ export function secondsToTicks(exercise, seconds) {
   const t = map[lo]; return t.tick + (seconds - t.seconds) * 1e6 / t.us * exercise.ppqn;
 }
 export function compileExercise(exercise) {
-  return exercise.notes.flatMap((n, i) => ids.has(exercise.mapping[n.note]) ? [{ ...n, id: i, instrument: exercise.mapping[n.note], seconds: ticksToSeconds(exercise, n.tick) }] : []);
+  return exercise.notes.flatMap((n, i) => ids.has(n.pad||exercise.mapping[n.note]) ? [{ ...n, id: i, instrument: n.pad||exercise.mapping[n.note], seconds: ticksToSeconds(exercise, n.tick) }] : []);
 }
 export function barRegion(exercise, from = 1, through = exercise.bars) {
   const a = Math.max(1, Math.min(exercise.bars, Math.trunc(from)));

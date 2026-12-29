@@ -10,14 +10,17 @@ export function planSticking(events, lead = 'right') {
     const hands=group.filter(e=>e.instrument!=='kick');
     for(const e of group.filter(e=>e.instrument==='kick'))result.push({...e,limb:'foot'});
     const preferred=e=>e.instrument==='snare'?other:lead;
+    const manual=new Set(hands.filter(e=>['left','right'].includes(e.hand)).map(e=>e.hand));
     const used=new Set();
     // Preserve the usual snare/opposite-hand + charles/lead-hand pairing.
     hands.sort((a,b)=>(a.instrument==='snare'?-1:0)-(b.instrument==='snare'?-1:0)||a.id-b.id);
     for(const e of hands){
-      let limb=preferred(e);
-      if(hands.length===1&&previousSolo&&previousSolo.instrument===e.instrument&&e.seconds-previousSolo.seconds<.34&&e.instrument!=='hihat'&&e.instrument!=='ride')limb=previousSolo.limb==='left'?'right':'left';
-      if(used.has(limb))limb=limb==='left'?'right':'left';
-      if(used.has(limb)){result.push({...e,limb:null});conflicts++;continue;}
+      let limb=['left','right'].includes(e.hand)?e.hand:preferred(e);
+      const fixed=['left','right'].includes(e.hand);
+      if(!fixed&&hands.length===1&&previousSolo&&previousSolo.instrument===e.instrument&&e.seconds-previousSolo.seconds<.34&&e.instrument!=='hihat'&&e.instrument!=='ride')limb=previousSolo.limb==='left'?'right':'left';
+      if(!fixed&&(used.has(limb)||manual.has(limb)))limb=limb==='left'?'right':'left';
+      if(!fixed&&manual.has(limb)){result.push({...e,limb:null});conflicts++;continue;}
+      if(used.has(limb)){result.push({...e,limb:fixed?limb:null,conflict:true});conflicts++;continue;}
       used.add(limb);result.push({...e,limb});
       previousSolo=hands.length===1?{...e,limb}:null;
     }

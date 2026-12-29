@@ -1,19 +1,24 @@
 import { eventsInWindow, positionAt } from './timeline.js';
+import { BackingTrack } from './backing.js';
 export class DrumAudio {
-  constructor() { this.context = null; this.voices = new Set(); this.volume = .65; }
-  async unlock() {
+  constructor() { this.context = null; this.voices = new Set(); this.volume = .65; this.backing=new BackingTrack(this); }
+  prepare() {
     if (!this.context) {
       const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!Audio) throw Error('Este navegador no permite audio. Abre Pulso en Safari actualizado.');
       this.context = new Audio({ latencyHint: 'interactive' });
       this.master = this.context.createGain(); this.master.gain.value = this.volume;
       const limiter = this.context.createDynamicsCompressor();
+      this.backingOutput=limiter;
       limiter.threshold.value = -10; limiter.ratio.value = 12;
       this.master.connect(limiter); limiter.connect(this.context.destination);
       this.noise = this.context.createBuffer(1, this.context.sampleRate, this.context.sampleRate);
       const samples = this.noise.getChannelData(0);
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     }
+  }
+  async unlock() {
+    this.prepare();
     await this.context.resume();
     if (this.context.state !== 'running') throw Error('Toca Reproducir para activar el sonido.');
   }
@@ -43,7 +48,7 @@ export class DrumAudio {
     source.onended = () => { this.voices.delete(source); source.disconnect(); filter?.disconnect(); gain.disconnect(); };
     source.start(at); source.stop(at + duration + .01);
   }
-  cancel() { for (const voice of this.voices) { try { voice.stop(); } catch { /* already stopped */ } } this.voices.clear(); }
+  cancel() { this.backing.cancel(); for (const voice of this.voices) { try { voice.stop(); } catch { /* already stopped */ } } this.voices.clear(); }
 }
 export class Transport {
   constructor(audio, onEnd = () => {}) {
@@ -60,12 +65,14 @@ export class Transport {
     this.session = { start, end, rate, loop, offset: Math.min(this.offset, end - start - 1e-6), anchor: now + .08 + countLength };
     this.scheduledThrough = now; this.countClicks = [];
     if (countIn) for (let i = 0; i < 4; i++) this.countClicks.push({ at: now + .08 + i * beatSeconds / rate, number: 4 - i });
+    this.audio.backing?.begin();
     this.tick(); this.timer = setInterval(() => this.tick(), 25);
     return true;
   }
   tick() {
     if (!this.session || this.audio.context.state !== 'running') return;
     const now = this.audio.context.currentTime, from = Math.max(now, this.scheduledThrough), to = now + .12;
+    this.audio.backing?.schedule(this.session,now,to);
     for (const click of this.countClicks) if (click.at >= from && click.at < to) this.audio.hit('click', click.at, 75);
     for (const e of eventsInWindow(this.events, this.session, from, to)) {
       if (this.enabled.has(e.instrument)) this.audio.hit(e.instrument, e.at, e.velocity, e.note);

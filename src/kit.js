@@ -65,13 +65,14 @@ export function createKit(svg,onHit) {
       text(surface,0,type==='cymbal'?29:7,label.toUpperCase(),'pad-label');
       if(type!=='cymbal')text(surface,0,31,instrument.short,'pad-sub');
     }
+    const prehalo=el('ellipse',{cx:0,cy:0,rx:r+9,ry:ry+9,class:'pre-hit-halo','pointer-events':'none',opacity:0},group);
     const impact=el('ellipse',{cx:0,cy:0,rx:r,ry,class:'impact-ring','pointer-events':'none',opacity:0},group);
     const guide=el('path',{class:'guide-line','pointer-events':'none'},group);
     const dots=el('g',{'pointer-events':'none'},group);
     const trigger=()=>onHit(id);
     group.addEventListener('click',trigger);
     group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trigger();}});
-    pads[id]={group,surface,rim:surface.querySelector('.rim'),impact,guide,dots,layout:l,manualAt:-Infinity};
+    pads[id]={group,surface,prehalo,rim:surface.querySelector('.rim'),impact,guide,dots,layout:l,manualAt:-Infinity};
   }
   const overlay=el('g',{class:'limb-guide','pointer-events':'none','aria-hidden':'true'},svg),sticks={};
   for(const [limb,letter] of [['left','I'],['right','D']]){
@@ -107,7 +108,7 @@ export function createKit(svg,onHit) {
     setLayout(value,mirrored=false){value=value==='learning'?'learning':'photo';if(value===mode&&mirrored===mirror)return;mode=value;mirror=mirrored;updateLayout();},
     setPortrait(value){if(value===portrait)return;portrait=value;updateLayout();},
     flash(id){if(pads[id])pads[id].manualAt=performance.now()/1000;},
-    render(events,now,ahead,enabled,quiet,showSticks=true){
+    render(events,now,ahead,enabled,quiet,showSticks=true,{before=.6,strength=.8}={}){
       const remembered=stickMemory.sample(events,now),wallNow=performance.now()/1000;
       svg.classList.toggle('quiet-kit',quiet);overlay.style.display=showSticks?'':'none';
       const target=id=>({x:positions[id][0],y:positions[id][1]-22});
@@ -129,10 +130,15 @@ export function createKit(svg,onHit) {
         const pad=pads[id],l=pad.layout,hits=byId[id],active=enabled.has(id);
         pad.group.classList.toggle('muted-pad',!active);
         const last=hits.filter(e=>e.at<=now).at(-1),age=Math.min(active&&last?now-last.at:Infinity,wallNow-pad.manualAt);
-        const flashing=age>=0&&age<.2,imminent=active&&hits.some(e=>e.at>now&&e.at-now<.28);
+        const next=active?hits.find(e=>e.at>now):null;
+        const readiness=next?Math.max(0,1-(next.at-now)/before):0;
+        const flashing=age>=0&&age<.2,imminent=readiness>0;
+        pad.group.dataset.cue=readiness.toFixed(3);
+        pad.prehalo.setAttribute('opacity',flashing?'0':String(readiness*(.18+.34*strength)));
+        pad.prehalo.setAttribute('transform',quiet?'scale(1)':`scale(${1+(1-readiness)*.12})`);
         pad.group.classList.toggle('is-hit',flashing);pad.group.classList.toggle('is-ready',imminent);
         pad.rim.style.opacity=flashing?'1':imminent?'.95':id==='kick'?'.85':'.5';
-        pad.rim.style.strokeWidth=flashing?'13':imminent?'8':'5';
+        pad.rim.style.strokeWidth=flashing?'13':imminent?String(8+readiness*5*strength):'5';
         // Animation follows the audio clock; every repeated or simultaneous hit retriggers.
         const phase=age>=0&&age<.28?age/.28:1,pulse=Math.sin(Math.PI*phase);
         pad.surface.setAttribute('transform',quiet?'translate(0 0)':`translate(0 ${pulse*(id==='kick'?9:4)})${l.type==='cymbal'?` rotate(${pulse*2.5})`:''}`);

@@ -1,5 +1,21 @@
 # Verificación de Pulso
 
+## V4.0 · Preparación y acompañamiento — 29 de diciembre de 2026
+
+**62 pruebas unitarias aprobadas y 87 comprobaciones de WebKit aprobadas sobre `dist/`.** La suite de GitHub ejecuta la misma integración en Chromium y WebKit antes de publicar.
+
+- Regresión completa de importación MIDI, almacenamiento, caché offline, baquetas, pedal, pantalla completa, Wake Lock y vistas de teléfono/tablet.
+- Editor en teléfono: modo padres oculto/activado/sin código, manos manuales en ejercicios incluidos y propios, piezas simultáneas, conflictos de manos, bombo al pie, deshacer, restauración automática, escucha lenta y persistencia.
+- Reconocimiento de patrones por tiempos y piezas, con manos e intensidades independientes. Pruebas de sustitución selectiva, respeto de otras apariciones, fragmentos sin solapamiento, notas omitidas/remapeadas y límites.
+- Audio de prueba **WAV silencioso generado durante el test**, sin canciones ni archivos privados incluidos en el repositorio. Importación, rechazo de archivo inválido sin perder el anterior, guardado binario y restauración tras recargar.
+- Observación de las llamadas reales a Web Audio: reloj compartido, desplazamiento de inicio, relación de tempo, espera durante cuenta de entrada, parada al pausar, reanudación, cambio a 50 %, límites exactos del bucle de un compás y recuperación del acompañamiento sin servidor.
+- Pruebas unitarias de sincronización de audio: desplazamientos positivos/negativos, clips cortos, pausa/reanudación a media velocidad, mil bucles sin deriva y cancelación de fuentes.
+- Halo previo visible antes del golpe; modo de luz simple conserva la señal sin animar las piezas.
+- El almacenamiento de V1–V3 se conserva. Los datos de audio se guardan como ArrayBuffer, evitando fallos observados de almacenamiento de Blob/File en WebKit.
+
+**Límites:** sin prueba en teléfono físico; compatibilidad de formatos de audio según navegador (MP3/WAV recomendados), hasta 25 MB/10 min. Cambiar velocidad o ratio de audio cambia también su tono. La app no quita voces ni alinea automáticamente versiones musicales distintas. El editor maneja un único tipo de compás y fragmentos de 1, 2, 4 u 8 compases; no es un transcriptor ni un sistema de evaluación clínica.
+
+
 ## V3.0 · Batería electrónica — 22 de diciembre de 2026
 
 **47 pruebas unitarias y 67 comprobaciones de navegador en WebKit aprobadas localmente** (53 de regresión + 14 nuevas, ejecutadas en dos sesiones sobre `dist/`).

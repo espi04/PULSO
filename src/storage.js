@@ -17,7 +17,7 @@ async function transact(mode, operation) {
     let value;
     request.onsuccess = () => { value = request.result; };
     tx.oncomplete = () => resolve(value);
-    tx.onerror = () => reject(tx.error);
+    tx.onerror = () => reject(request.error || tx.error || Error('No se pudo guardar el ejercicio.'));
     tx.onabort = () => reject(tx.error || Error('No se pudo guardar el ejercicio.'));
   });
 }

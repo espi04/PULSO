@@ -1,5 +1,16 @@
 # Cambios
 
+## 4.0.0 — 2026-12-29
+
+- Modo padres dentro de Ajustes, sin código: herramientas de preparación ocultas al desactivarlo.
+- Editor de golpes y manos por compás, con piezas simultáneas, avisos de conflictos, deshacer, manos automáticas y escucha lenta; también en ejercicios incluidos.
+- Creación de patrones y corrección de repeticiones por ritmo/piezas: esta aparición, todas o selección, sobre fragmentos de 1–8 compases sin solapamiento.
+- Audio instrumental aportado por el usuario, guardado localmente con el ejercicio. Inicio, ratio de tempo y volumen ajustables. No se incluyen canciones nuevas.
+- Acompañamiento programado con el reloj MIDI: pausa, reanudación, cuenta de entrada, bucles, fragmentos y velocidad. La variación de velocidad cambia también el tono.
+- Halo previo más visible, con anticipación e intensidad ajustables, manteniendo el impacto diferenciado y el modo de luz simple.
+- Conservación del almacenamiento y ejercicios de versiones anteriores; caché offline actualizada.
+
+
 ## 3.0.0 — 2026-12-22
 
 - Batería electrónica siguiendo la foto: cuatro pads con textura de malla y profundidad, tres platos, estructura y dos pedales.
