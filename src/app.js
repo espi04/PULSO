@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const audio = new DrumAudio();
 let exercises=[], current=null, events=[], visualEvents=[], pending=null, editingId=null, busy=false, frameId=null, reloadPending=false;
 let parentEditor;
-const decodedAudio=new WeakMap();
+let decodedAudio={stored:null,buffer:null};
 let enabled=new Set(INSTRUMENTS.map(x=>x.id));
 let preferences={speed:100,lookahead:1.5,volume:65,cueBefore:.6,cueStrength:80,visualOffset:0,countIn:true,loop:true,autoFocus:true,showSticks:true,lead:'right',kitLayout:'photo',mirrorKit:false,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
 try {const saved=JSON.parse(localStorage.getItem('pulso-preferences')||'null'); if(saved){
@@ -240,10 +240,10 @@ function stopPreview(){previewTransport.stop();parentEditor?.previewEnded();scre
 async function prepareBacking(ex){
   await audio.unlock();
   const back=ex?.backing;
-  if(!(back?.bytes||back?.blob)||back.enabled===false){audio.backing.set(null);return;}
+  if(!(back?.bytes||back?.blob)||back.enabled===false){audio.backing.set(null);decodedAudio={stored:null,buffer:null};return;}
   const stored=back.bytes||back.blob;
-  let buffer=decodedAudio.get(stored);
-  if(!buffer){try{buffer=await audio.context.decodeAudioData(stored instanceof Blob?await stored.arrayBuffer():stored.slice(0));}catch{throw Error('No se pudo leer este audio. Prueba con MP3 o WAV.');}decodedAudio.set(stored,buffer);}
+  let buffer=decodedAudio.stored===stored?decodedAudio.buffer:null;
+  if(!buffer){try{buffer=await audio.context.decodeAudioData(stored instanceof Blob?await stored.arrayBuffer():stored.slice(0));}catch{throw Error('No se pudo leer este audio. Prueba con MP3 o WAV.');}decodedAudio={stored,buffer};}
   audio.backing.set(buffer,back);
 }
 async function savePrepared(ex){
@@ -260,9 +260,9 @@ parentEditor=createParents({getCurrent:()=>current,getLead:()=>preferences.lead,
     audio.prepare();const bytes=await file.arrayBuffer();let buffer;try{buffer=await audio.context.decodeAudioData(bytes.slice(0));}catch{throw Error('Este archivo no se reconoce como audio. Prueba con MP3 o WAV.');}
     if(!Number.isFinite(buffer.duration)||buffer.duration>600)throw Error('Elige un audio de hasta 10 minutos.');
     if(current?.id!==id)throw Error('El ejercicio ha cambiado. Selecciona de nuevo el audio.');
-    decodedAudio.set(bytes,buffer);
+    decodedAudio={stored:bytes,buffer};
     await savePrepared({...current,backing:{bytes,name:file.name,offset:0,ratio:1,volume:.6,enabled:true}});toast('Música guardada. Comprueba el inicio y ajusta la sincronización.');
   },
-  async removeAudio(){if(!current)return;const ex={...current};delete ex.backing;audio.backing.set(null);await savePrepared(ex);},
+  async removeAudio(){if(!current)return;const ex={...current};delete ex.backing;audio.backing.set(null);decodedAudio={stored:null,buffer:null};await savePrepared(ex);},
 });
 init();
