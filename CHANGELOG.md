@@ -1,3 +1,7 @@
+# V5.1.1 · Navegación durante la escucha
+
+- Cambiar de compás, bloque, longitud o modo de bucle detiene la preescucha para conservar la correspondencia entre cuadrícula y audio.
+
 # V5.1 · Estudio visual de patrones
 
 - Cuadrícula táctil por instrumentos con herramientas para pintar golpes, izquierda, derecha, automática y borrar.

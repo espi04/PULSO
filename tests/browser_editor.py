@@ -26,9 +26,9 @@ def run(p,name,url):
  check(name+': applying to all A blocks saves twelve strikes and keeps the editor open')
  q.locator('#preview-pattern').click();expect(q.locator('#editor-playhead')).to_be_visible(timeout=15000)
  position=q.locator('#editor-playhead').get_attribute('style');q.wait_for_timeout(300);assert q.locator('#editor-playhead').get_attribute('style')!=position
- q.locator('#preview-pattern').click();expect(q.locator('#editor-playhead')).not_to_be_visible()
+ q.locator('#editor-settings').evaluate('(el)=>el.open=true');q.locator('#source-start').select_option('2');expect(q.locator('#editor-playhead')).not_to_be_visible();expect(q.locator('#preview-pattern')).to_have_text('Escuchar lento');q.locator('#source-start').select_option('1');q.locator('#editor-settings').evaluate('(el)=>el.open=false')
  assert q.evaluate('(id)=>localStorage.getItem("pulso-practice-v1:"+id)',stored['id']) is None
- check(name+': slow looping preview has a moving playhead and does not earn practice XP')
+ check(name+': slow preview has a moving playhead, stops on block navigation and does not earn practice XP')
  q.locator('[data-tool=erase]').click();q.locator('.grid-note[data-note-pad=kick]').click()
  q.locator('#pattern-scope').select_option('this');q.locator('#pattern-save').click();expect(q.locator('#pattern-dialog')).not_to_be_visible()
  q.locator('#open-pattern').click();expect(q.locator('.grid-note[data-note-pad=kick]')).to_have_count(0)

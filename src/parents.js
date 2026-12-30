@@ -103,12 +103,13 @@ export function createParents({getCurrent,save,preview,stopPreview,attachAudio,r
   $('create-submit').addEventListener('click',()=>{
     const title=$('create-name').value.trim()||'Mi patrón';const ex=blankExercise({title,bars:$('create-bars').value,bpm:$('create-bpm').value});$('create-dialog').close();open(ex);
   });
-  $('source-start').addEventListener('change',()=>{start=Number($('source-start').value);bar=start;count=fitCount(count);rebuild();});
-  $('pattern-length').addEventListener('change',()=>{count=fitCount(Number($('pattern-length').value));bar=start;rebuild();});
+  $('source-start').addEventListener('change',()=>{stopPreview();start=Number($('source-start').value);bar=start;count=fitCount(count);rebuild();});
+  $('pattern-length').addEventListener('change',()=>{stopPreview();count=fitCount(Number($('pattern-length').value));bar=start;rebuild();});
   $('pattern-tolerance').addEventListener('change',()=>rebuild());
+  $('editor-loop').addEventListener('change',()=>stopPreview());
   $('grid-division').addEventListener('change',()=>render());
   for(const b of $('grid-tools').querySelectorAll('button'))b.addEventListener('click',()=>{gridTool=b.dataset.tool;render();});
-  $('editor-prev').addEventListener('click',()=>{bar--;render();});$('editor-next').addEventListener('click',()=>{bar++;render();});
+  $('editor-prev').addEventListener('click',()=>{stopPreview();bar--;render();});$('editor-next').addEventListener('click',()=>{stopPreview();bar++;render();});
   $('pattern-name').addEventListener('change',()=>{checkpoint();draft.title=$('pattern-name').value.trim().slice(0,100)||draft.title;render();});
   $('undo-pattern').addEventListener('click',()=>{if(history.length){stopPreview();draft=history.pop();dirty=history.length>0;render();message('Último cambio deshecho.');}});
   $('reset-hands').addEventListener('click',()=>{checkpoint();const [a,b]=range();draft=resetHands(draft,a,b);render();message('Manos del patrón restauradas a automáticas.');});
