@@ -287,10 +287,10 @@ async function prepareBacking(ex){
 async function savePrepared(ex){
   pause();await saveExercise(ex);const index=exercises.findIndex(e=>e.id===ex.id);if(index>=0)exercises[index]=ex;else exercises.push(ex);select(ex);
 }
-parentEditor=createParents({getCurrent:()=>current,getLead:()=>preferences.lead,notify:toast,save:savePrepared,stopPreview,prepareEditor:()=>pause(),onModeChange:value=>{if(!value)applyUpdateWhenIdle();},
-  async preview(ex,start,count){
+parentEditor=createParents({getCurrent:()=>current,getLead:()=>preferences.lead,getPreviewState:()=>previewTransport.state,notify:toast,save:savePrepared,stopPreview,prepareEditor:()=>pause(),onModeChange:value=>{if(!value)applyUpdateWhenIdle();},
+  async preview(ex,start,count,loop=false){
     pause();const attempt=previewTransport.revision;await prepareBacking(ex);if(document.hidden||previewTransport.revision!==attempt)return false;
-    const started=await previewTransport.play({events:compileExercise(ex),...barRegion(ex,start,start+count-1),rate:.5,loop:false,countIn:false,beatSeconds:ex.tempoMap[0].us/1e6,enabled:INSTRUMENTS.map(i=>i.id)});screenAwake.setPlaying(!!started);return started;
+    const started=await previewTransport.play({events:compileExercise(ex),...barRegion(ex,start,start+count-1),rate:.5,loop,countIn:false,beatSeconds:ex.tempoMap[0].us/1e6,enabled:INSTRUMENTS.map(i=>i.id)});screenAwake.setPlaying(!!started);return started;
   },
   async attachAudio(file){
     if(!current)return;pause();const id=current.id;

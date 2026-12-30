@@ -1,3 +1,11 @@
+# V5.1 · Estudio visual de patrones
+
+- Cuadrícula táctil por instrumentos con herramientas para pintar golpes, izquierda, derecha, automática y borrar.
+- Biblioteca de bloques por letras y colores, tira de apariciones y aplicación a todas o a repeticiones elegidas.
+- Conservación de tiempos importados fuera de cuadrícula y búsqueda opcional de bloques parecidos, con aviso de normalización al aplicar.
+- Bloques de 1–8 compases, escucha lenta en bucle con cursor, deshacer y guardar sin salir del editor.
+- Conserva las cuatro canciones y el recorrido de práctica de V5; conectar la batería por MIDI sigue previsto para una versión futura.
+
 # V5.0 · Canciones y recorrido de práctica
 
 - Cuatro canciones sustituyen los ejercicios de base, con sus acompañamientos ya vinculados.

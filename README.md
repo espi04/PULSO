@@ -1,8 +1,20 @@
 # Pulso · Batería paso a paso
 
-V5.0 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Para iPhone, iPad, Android y ordenador. Nombre de trabajo: **Pulso**.
+V5.1 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Para iPhone, iPad, Android y ordenador. Nombre de trabajo: **Pulso**.
 
 Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
+
+## Nuevo en V5.1 · Editor visual
+
+En **Modo padres → Editar manos y patrones**, el estudio muestra una tira de bloques y una biblioteca A, B, C…; las apariciones con el mismo ritmo y piezas comparten letra y color. La cuadrícula tiene una fila por instrumento y casillas por momento. Las herramientas **Golpes, Mano I, Mano D, Auto y Borrar** permiten pintar directamente. El bombo sigue al pie y se avisa de conflictos de manos.
+
+La cuadrícula ofrece corcheas, semicorcheas, tresillos y fusas. Cambiar su resolución no mueve las notas importadas: los golpes fuera de cuadrícula conservan su posición exacta y se distinguen con un borde discontinuo. La vista «Detalle de un momento» conserva el inspector anterior.
+
+- Bloques de 1–8 compases; seleccionar desde la tira, editar uno o aplicar a todas sus repeticiones o solo a las elegidas.
+- Coincidencia exacta por defecto, sin depender de las manos. En «Ajustes del bloque» se puede buscar **parecidos**, con margen de ±0,1 pulso. Este modo es explícito: al aplicar, los bloques elegidos adoptan los tiempos y manos del bloque editado. No se normaliza al importar ni al cambiar la cuadrícula.
+- Deshacer, restablecer manos automáticas, guardar y seguir editando o guardar y cerrar. Cerrar sin guardar descarta el borrador.
+- Escucha lenta del bloque completo, bucle opcional y cursor de reproducción. La preescucha no suma XP de práctica.
+- Nombres de instrumentos fijos y desplazamiento horizontal de la cuadrícula. Los ajustes y el inspector detallado están recogidos para dar prioridad a la edición visual.
 
 ## Nuevo en V5.0
 
@@ -17,7 +29,7 @@ Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.c
 
 - Modo padres en Ajustes de práctica, sin contraseña. La importación, el editor y la creación permanecen ocultos en la pantalla habitual. Se conserva solo durante la sesión del navegador.
 - Editor por momentos de un compás: añadir/quitar piezas simultáneas, asignar izquierda/derecha/automática y conservar el bombo al pie. Aviso de conflictos, escucha a media velocidad, deshacer (20 cambios), restablecer manos automáticas y guardar.
-- Patrones de 1, 2, 4 u 8 compases; identificación por ritmo y piezas, sin depender de las manos. Aplicar a esta aparición, a todas o a repeticiones seleccionadas, sin solapar bloques. También se editan los ejercicios incluidos.
+- Patrones de 1–8 compases; identificación por ritmo y piezas, sin depender de las manos. Aplicar a esta aparición, a todas o a repeticiones seleccionadas, sin solapar bloques. También se editan los ejercicios incluidos.
 - Crear ejercicios vacíos en 4/4 de 1–64 compases y 30–240 BPM. El usuario añade sus golpes; se conservan los ejercicios personales.
 - Audio de fondo local por ejercicio, con importación de archivos y acompañamientos incluidos: hasta 25 MB y 10 minutos, MP3/WAV recomendados según decodificación del navegador. Se guarda como datos binarios en IndexedDB, conservando el esquema anterior y los ejercicios existentes.
 - Música y MIDI usan el mismo reloj de audio: cuenta de entrada, inicio/pausa/reanudación, fragmentos, bucles y cambios de velocidad. Ajuste de inicio de −120 a 120 s, relación de tempo de 50–200 % y volumen independiente. La app no reconoce canciones, elimina voces ni ajusta automáticamente versiones distintas. **Cambiar la velocidad también cambia el tono del acompañamiento.**

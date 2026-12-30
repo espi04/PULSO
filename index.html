@@ -97,7 +97,7 @@
         </div><p class="tiny">El halo anuncia la pieza; el pulso marca el golpe. Adapta el aviso y el brillo a la comodidad de quien toca.</p>
       </section>
       <p id="wake-status" class="wake-status" role="status" hidden></p>
-      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V5.0 · TU AVENTURA DE RITMO</span></footer>
+      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V5.1 · TU AVENTURA DE RITMO</span></footer>
     </section>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
@@ -106,17 +106,31 @@
     <div class="advanced-grid"><label>Compases<input id="create-bars" type="number" min="1" max="64" value="4"></label><label>Tempo (BPM)<input id="create-bpm" type="number" min="30" max="240" value="80"></label></div>
     <button id="create-submit" class="primary-button">Abrir editor vacío</button>
   </dialog>
-  <dialog id="pattern-dialog" aria-labelledby="pattern-title"><form method="dialog"><div class="dialog-header"><div><div class="eyebrow">MODO PADRES</div><h2 id="pattern-title">Manos y patrones</h2></div><button class="icon-button" aria-label="Cancelar edición">×</button></div></form>
+  <dialog id="pattern-dialog" aria-labelledby="pattern-title"><form method="dialog"><div class="dialog-header"><div><div class="eyebrow">MODO PADRES</div><h2 id="pattern-title">Estudio de patrones</h2></div><button class="icon-button" aria-label="Cancelar edición">×</button></div></form>
+    <details id="editor-settings"><summary>Ajustes del bloque</summary>
     <label class="field-label" for="pattern-name">Nombre del ejercicio</label><input id="pattern-name" class="text-input" maxlength="100">
-    <div class="advanced-grid"><label>Patrón empieza en<select id="source-start"></select></label><label>Longitud del patrón<select id="pattern-length"><option value="1">1 compás</option><option value="2">2 compases</option><option value="4">4 compases</option><option value="8">8 compases</option></select></label></div>
+    <div class="advanced-grid"><label>Patrón empieza en<select id="source-start"></select></label><label>Longitud del patrón<select id="pattern-length"><option value="1">1 compás</option><option value="2">2 compases</option><option value="3">3 compases</option><option value="4">4 compases</option><option value="5">5 compases</option><option value="6">6 compases</option><option value="7">7 compases</option><option value="8">8 compases</option></select></label></div>
+    <label class="field-label" for="pattern-tolerance">Agrupar bloques</label><select id="pattern-tolerance"><option value="0">Iguales · coincidencia exacta</option><option value="0.1">Parecidos · margen de ±0,1 pulso</option></select>
+    </details>
+    <p id="tolerance-note" class="tiny">Los bloques con el mismo ritmo y piezas comparten letra. Las manos pueden ser diferentes.</p>
+    <div id="pattern-catalog" class="pattern-catalog" aria-label="Biblioteca de bloques iguales"></div>
+    <div id="pattern-timeline" class="pattern-timeline" aria-label="Bloques a lo largo de la canción"></div>
     <div class="editor-navigation"><button id="editor-prev" class="parent-button" aria-label="Compás anterior">←</button><strong id="editor-bar-label"></strong><button id="editor-next" class="parent-button" aria-label="Compás siguiente">→</button></div>
+    <div class="grid-toolbar"><div id="grid-tools" role="group" aria-label="Herramientas de edición"><button class="grid-tool" data-tool="toggle" aria-pressed="true">Golpes</button><button class="grid-tool" data-tool="left" aria-pressed="false">Mano I</button><button class="grid-tool" data-tool="right" aria-pressed="false">Mano D</button><button class="grid-tool" data-tool="auto" aria-pressed="false">Auto</button><button class="grid-tool" data-tool="erase" aria-pressed="false">Borrar</button></div>
+      <label>Cuadrícula<select id="grid-division"><option value="2">Corcheas</option><option value="4" selected>Semicorcheas</option><option value="3">Tresillos</option><option value="6">Tresillos rápidos</option><option value="8">Fusa</option></select></label>
+    </div>
+    <p class="tiny">Toca para añadir o quitar. Usa I / D para pintar manos. ↓ = pie; el punto · indica mano sugerida. El borde discontinuo indica un golpe fuera de la cuadrícula: conserva su tiempo.</p>
+    <div class="sequencer-scroll" tabindex="0" aria-label="Cuadrícula de batería, desliza horizontalmente para ver todos los pulsos"><div id="sequencer" class="sequencer"></div></div>
+    <label class="check-label"><input id="editor-loop" type="checkbox" checked> Repetir el bloque al escucharlo</label>
+    <details id="moment-details"><summary>Detalle de un momento</summary>
     <div id="moment-picker" class="moment-picker" role="group" aria-label="Momentos del compás"></div>
     <h3 id="moment-label">Golpes juntos</h3><div id="moment-instruments"></div>
+    </details>
     <p id="hand-conflict" class="notice" role="status" hidden></p>
     <div class="parent-actions"><button id="undo-pattern" class="parent-button">Deshacer</button><button id="reset-hands" class="parent-button">Manos automáticas</button><button id="preview-pattern" class="parent-button">Escuchar lento</button></div>
     <label class="field-label" for="pattern-scope">Aplicar los cambios a</label><select id="pattern-scope"><option value="this">Solo este patrón</option><option value="all">Todas sus repeticiones</option><option value="selected">Elegir repeticiones</option></select>
     <p id="repeat-summary" class="tiny"></p><div id="pattern-matches" hidden></div>
-    <p id="editor-message" role="status"></p><button id="pattern-save" class="primary-button">Guardar ejercicio</button>
+    <p id="editor-message" role="status"></p><div class="parent-actions"><button id="pattern-save-continue" class="parent-button">Guardar y seguir editando</button><button id="pattern-save" class="primary-button">Guardar y cerrar</button></div>
   </dialog>
   <dialog id="import-dialog" aria-labelledby="import-title"><form method="dialog"><div class="dialog-header"><div><div class="eyebrow">PREPARAR EJERCICIO</div><h2 id="import-title">Revisa los instrumentos</h2></div><button class="icon-button" aria-label="Cerrar">×</button></div></form>
     <p class="muted">Comprueba a qué parte de la batería corresponde cada nota. Puedes omitir las que no quieras practicar.</p>

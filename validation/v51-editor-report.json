@@ -1,0 +1,14 @@
+{
+  "checks_passed": 9,
+  "checks": [
+    "webkit: eight instrument lanes, sixteen steps and four identical A blocks",
+    "webkit: painting hands creates simultaneous left/right strikes and keeps kick on the foot",
+    "webkit: applying to all A blocks saves twelve strikes and keeps the editor open",
+    "webkit: slow looping preview has a moving playhead and does not earn practice XP",
+    "webkit: edit one block leaves the other occurrences unchanged and timeline navigation works",
+    "webkit: grid edits retain conflict warnings and undo restores the hand",
+    "webkit: imported off-grid time stays at tick 137 when changing grid resolution",
+    "webkit: near-pattern grouping is opt-in and explicit application copies the chosen block to both occurrences",
+    "webkit: saved edits survive reload, cancel discards the draft, portrait and landscape fit"
+  ]
+}

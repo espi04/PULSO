@@ -15,20 +15,37 @@ export function setMoment(ex,tick,pad,present,hand='auto'){
 }
 export function resetHands(ex,start=0,end=ex.totalTicks){return {...ex,notes:ex.notes.map(n=>n.tick>=start&&n.tick<end?{...n,hand:'auto'}:n)};}
 /** Compare timing and instruments, deliberately ignoring hands and velocity. */
-export function findPatterns(ex,start,count=1){
-  if(start<1||count<1||start+count-1>ex.bars)throw Error('Fragmento fuera del ejercicio.');
+function patternReader(ex){
   const width=barTicks(ex),buckets=new Map();
-  for(const n of compileExercise(ex)){const bar=Math.floor(n.tick/width)+1;if(!buckets.has(bar))buckets.set(bar,[]);buckets.get(bar).push([n.tick-(bar-1)*width,n.instrument]);}
-  const signature=from=>JSON.stringify(Array.from({length:count},(_,i)=>(buckets.get(from+i)||[]).map(([tick,pad])=>[Math.round((tick+i*width)/ex.ppqn*1e7),pad])).flat().sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1])));
-  const key=signature(start),matches=[start];
+  for(const n of ex.notes){const pad=notePad(ex,n);if(!pads.has(pad))continue;const bar=Math.floor(n.tick/width)+1;if(!buckets.has(bar))buckets.set(bar,[]);buckets.get(bar).push({tick:n.tick,pad});}
+  return (start,count=1)=>Array.from({length:count},(_,i)=>buckets.get(start+i)||[]).flat().map(n=>({beat:(n.tick-(start-1)*width)/ex.ppqn,pad:n.pad})).sort((a,b)=>a.pad.localeCompare(b.pad)||a.beat-b.beat);
+}
+export const patternEvents=(ex,start,count=1)=>patternReader(ex)(start,count);
+const sameEvents=(a,b,tolerance)=>a.length===b.length&&a.every((e,i)=>e.pad===b[i].pad&&Math.abs(e.beat-b[i].beat)<=tolerance+1e-7);
+const groupLabel=n=>{let s='';for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s;};
+export function patternBlocks(ex,count=1,tolerance=0){
+  if(!Number.isInteger(count)||count<1||count>8||!Number.isFinite(tolerance)||tolerance<0||tolerance>.25)throw Error('Bloques no válidos.');
+  const groups=[],blocks=[],read=patternReader(ex);
+  for(let start=1;start<=ex.bars;start+=count){
+    const length=Math.min(count,ex.bars-start+1),events=read(start,length);
+    let group=groups.find(g=>g.count===length&&sameEvents(events,g.events,tolerance));
+    if(!group){group={index:groups.length,label:groupLabel(groups.length),start,count:length,events,starts:[]};groups.push(group);}
+    group.starts.push(start);blocks.push({start,count:length,label:group.label,index:group.index,hits:events.length});
+  }
+  return {groups,blocks};
+}
+export function findPatterns(ex,start,count=1,tolerance=0){
+  if(start<1||count<1||start+count-1>ex.bars)throw Error('Fragmento fuera del ejercicio.');
+  if(!Number.isFinite(tolerance)||tolerance<0||tolerance>.25)throw Error('Tolerancia no válida.');
+  const read=patternReader(ex),key=read(start,count),matches=[start];
   for(let b=1;b+count-1<=ex.bars;b++){
     if(matches.some(m=>b<m+count&&b+count>m))continue;
-    if(signature(b)===key)matches.push(b);
+    if(sameEvents(read(b,count),key,tolerance))matches.push(b);
   }
   return matches.sort((a,b)=>a-b);
 }
-export function replacePatterns(original,draft,start,count,targets){
-  const valid=new Set(findPatterns(original,start,count)),unique=[...new Set(targets)];
+export function replacePatterns(original,draft,start,count,targets,tolerance=0){
+  const valid=new Set(findPatterns(original,start,count,tolerance)),unique=[...new Set(targets)];
   if(unique.some(t=>!valid.has(t)))throw Error('Una repetición ya no coincide con el patrón original.');
   const length=count*barTicks(original),a=(start-1)*barTicks(original);
   const replacement=draft.notes.filter(n=>n.tick>=a&&n.tick<a+length&&pads.has(notePad(draft,n)));

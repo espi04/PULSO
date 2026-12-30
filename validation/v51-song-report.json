@@ -1,0 +1,15 @@
+{
+  "checks_passed": 10,
+  "checks": [
+    "webkit: four songs replace the original default catalog",
+    "webkit: We Will Rock You plays its correct bundled backing at offset 0 and rate 100%",
+    "webkit: Billie Jean plays its correct bundled backing at offset 0 and rate 100%",
+    "webkit: Believer plays its correct bundled backing at offset 0 and rate 100%",
+    "webkit: Golden plays its correct bundled backing at offset 0 and rate 100%",
+    "webkit: playback records practice, pause earns nothing, one fragment cannot complete the song",
+    "webkit: practice survives reload, separated from hit accuracy",
+    "webkit: offline reload plays all four complete backing tracks from cache",
+    "webkit: mobile layout fits without horizontal overflow",
+    "webkit: migration retires unchanged defaults while preserving custom names and mappings"
+  ]
+}
