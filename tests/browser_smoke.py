@@ -3,6 +3,8 @@ Run: python tests/browser_smoke.py --browsers webkit chromium --root dist
 Requires: pip install -r tests/requirements.txt; python -m playwright install --with-deps webkit chromium
 """
 import argparse
+import shutil
+import re
 import json
 import os
 from pathlib import Path
@@ -444,6 +446,15 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--browsers',nargs='+',default=['webkit']);parser.add_argument('--root',default='.')
     args=parser.parse_args()
     root=(PROJECT/args.root).resolve()
+    # Keep the original three small MIDI fixtures for the existing behavioral suite.
+    # The release song catalog and audio pairs are exercised in browser_songs.py.
+    legacy=RESULTS/'legacy-site'
+    shutil.copytree(root,legacy,dirs_exist_ok=True)
+    preset=legacy/'src/presets.js'
+    source=preset.read_text()
+    source=re.sub(r'export const PRESETS = \[.*?\n\];', 'export const PRESETS = LEGACY_PRESETS;',source,flags=re.S)
+    preset.write_text(source)
+    root=legacy
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     env={**os.environ,'PORT':str(port),'PULSO_ROOT':str(root.parent)}

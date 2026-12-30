@@ -1,3 +1,11 @@
+# V5.0 · Canciones y recorrido de práctica
+
+- Cuatro canciones sustituyen los ejercicios de base, con sus acompañamientos ya vinculados.
+- Recorrido por intervalos únicos y fragmentos de ocho compases; XP y minutos por reproducción efectiva.
+- Progreso local por canción, sin evaluar golpes ni atribuir dominio. La conexión MIDI se reserva para más adelante.
+- Migración conservadora de presets anteriores y audio incluido disponible sin conexión.
+- Conserva modo padres, editor de manos/patrones, creación, señales visuales, pantalla completa y pantalla encendida.
+
 # Cambios
 
 ## 4.0.0 — 2026-12-29

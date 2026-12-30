@@ -51,8 +51,8 @@ export class DrumAudio {
   cancel() { this.backing.cancel(); for (const voice of this.voices) { try { voice.stop(); } catch { /* already stopped */ } } this.voices.clear(); }
 }
 export class Transport {
-  constructor(audio, onEnd = () => {}) {
-    this.audio = audio; this.onEnd = onEnd; this.session = null; this.timer = null;
+  constructor(audio, onEnd = () => {}, onAdvance = () => {}) {
+    this.audio = audio; this.onEnd = onEnd; this.onAdvance=onAdvance; this.session = null; this.timer = null;
     this.offset = 0; this.enabled = new Set(); this.events = []; this.revision = 0;
   }
   async play({ events, start, end, rate, loop, countIn, beatSeconds, enabled }) {
@@ -72,6 +72,7 @@ export class Transport {
   tick() {
     if (!this.session || this.audio.context.state !== 'running') return;
     const now = this.audio.context.currentTime, from = Math.max(now, this.scheduledThrough), to = now + .12;
+    this.onAdvance(now,this.session);
     this.audio.backing?.schedule(this.session,now,to);
     for (const click of this.countClicks) if (click.at >= from && click.at < to) this.audio.hit('click', click.at, 75);
     for (const e of eventsInWindow(this.events, this.session, from, to)) {

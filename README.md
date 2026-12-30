@@ -1,16 +1,25 @@
 # Pulso · Batería paso a paso
 
-V4.0 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Para iPhone, iPad, Android y ordenador. Nombre de trabajo: **Pulso**.
+V5.0 de una aplicación web instalable para practicar **ejercicios MIDI de batería** con guía visual. Para iPhone, iPad, Android y ordenador. Nombre de trabajo: **Pulso**.
 
 Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.com/espi04/PULSO
+
+## Nuevo en V5.0
+
+- La pantalla inicial muestra **We Will Rock You, Billie Jean, Believer y Golden**, cada una con su MP3 instrumental ya vinculado a su MIDI. No hace falta importar nada para empezar. Los tiempos originales se conservan; Golden tiene su primer golpe reconocido hacia 13,88 s. La transcripción es aproximada y la separación puede dejar restos de voces.
+- **Recorrido de práctica**, por canción: la barra mide la unión de los intervalos recorridos, sin contar dos veces el mismo fragmento. Los botones dividen la canción en fragmentos de ocho compases y permiten seleccionarlos con un toque; «Canción completa» restablece toda la región.
+- **1 XP por cada 10 segundos de reproducción efectiva**, independiente de la velocidad, más niveles de práctica y minutos acumulados. Cuenta de entrada, carga del audio, pausas, preescucha del editor y saltos largos del reloj no suman. Repetir suma XP, pero no completa fragmentos nuevos.
+- Los datos se guardan por canción en este navegador. La barra **no mide dominio, aciertos ni ejecución real**: conectar y evaluar una batería mediante MIDI queda para una versión siguiente. No hay calificaciones manuales ni estrellas de dominio en esta entrega.
+- Se preservan las importaciones, los nombres, instrumentos y manos personalizados. Solo se retiran de la biblioteca los antiguos presets que coincidan exactamente con los originales; no se borran registros del dispositivo.
+- Audio incluido, progreso y canciones funcionan sin conexión tras la primera carga completa. La caché inicial contiene aproximadamente 20 MB de música; el audio se decodifica bajo demanda y solo se conserva un archivo decodificado a la vez.
 
 ## Qué incluye
 
 - Modo padres en Ajustes de práctica, sin contraseña. La importación, el editor y la creación permanecen ocultos en la pantalla habitual. Se conserva solo durante la sesión del navegador.
 - Editor por momentos de un compás: añadir/quitar piezas simultáneas, asignar izquierda/derecha/automática y conservar el bombo al pie. Aviso de conflictos, escucha a media velocidad, deshacer (20 cambios), restablecer manos automáticas y guardar.
 - Patrones de 1, 2, 4 u 8 compases; identificación por ritmo y piezas, sin depender de las manos. Aplicar a esta aparición, a todas o a repeticiones seleccionadas, sin solapar bloques. También se editan los ejercicios incluidos.
-- Crear ejercicios vacíos en 4/4 de 1–64 compases y 30–240 BPM. El usuario añade sus golpes; no se añaden canciones nuevas.
-- Audio de fondo local por ejercicio, sin descargas externas: hasta 25 MB y 10 minutos, MP3/WAV recomendados según decodificación del navegador. Se guarda como datos binarios en IndexedDB, conservando el esquema anterior y los ejercicios existentes.
+- Crear ejercicios vacíos en 4/4 de 1–64 compases y 30–240 BPM. El usuario añade sus golpes; se conservan los ejercicios personales.
+- Audio de fondo local por ejercicio, con importación de archivos y acompañamientos incluidos: hasta 25 MB y 10 minutos, MP3/WAV recomendados según decodificación del navegador. Se guarda como datos binarios en IndexedDB, conservando el esquema anterior y los ejercicios existentes.
 - Música y MIDI usan el mismo reloj de audio: cuenta de entrada, inicio/pausa/reanudación, fragmentos, bucles y cambios de velocidad. Ajuste de inicio de −120 a 120 s, relación de tempo de 50–200 % y volumen independiente. La app no reconoce canciones, elimina voces ni ajusta automáticamente versiones distintas. **Cambiar la velocidad también cambia el tono del acompañamiento.**
 - Halo de preparación de toda la pieza, separado del impacto: anticipación de 0,15–1,5 s e intensidad de 20–100 %, configurables en modo padres. Luz simple conserva el aviso sin animación espacial. Son ajustes de uso individual, no parámetros clínicamente validados.
 
@@ -27,7 +36,7 @@ Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.c
 - Importación de archivos `.mid` / `.midi` con revisión de cada nota y su instrumento.
 - Ocho elementos de batería: bombo, caja, charles, dos toms, tom base, crash y ride.
 - Modo de práctica automático: batería a toda pantalla, pausa y salida; solicita Fullscreen nativo si está disponible y usa un modo de ventana completa si no. En vertical reorganiza los instrumentos.
-- Estética pop de escenario en violeta, fucsia y turquesa; ejercicios Primer pulso de Rumi, El groove de Mira y Los octavos de Zoey.
+- Estética pop de escenario en violeta, fucsia y turquesa; biblioteca de canciones con acentos de color propios.
 - Señal de golpe con relleno completo del instrumento, aro grueso y puntos más grandes.
 - Varios puntos simultáneos por instrumento: se acercan antes del golpe y el aro se ilumina al tocar. Los golpes simultáneos iluminan sus respectivos instrumentos juntos.
 - Sonido sintetizado de batería, respetando la intensidad de los golpes.
@@ -36,7 +45,7 @@ Versión publicada: https://espi04.github.io/PULSO/ · Código: https://github.c
 - Activar o silenciar instrumentos para practicar por partes.
 - Modo de luz simple sin puntos en movimiento; activado por defecto si el dispositivo solicita reducir movimiento.
 - Ejercicios importados guardados localmente en IndexedDB, preferencias locales y recursos offline mediante service worker.
-- Tres ejercicios originales incluidos: Primer pulso de Rumi, El groove de Mira y Los octavos de Zoey.
+- Cuatro canciones incluidas con percusión MIDI editable y acompañamiento instrumental preparado a partir de archivos aportados: We Will Rock You, Billie Jean, Believer y Golden. Los tres antiguos ejercicios de base siguen como fixtures de prueba; las ediciones personales se conservan.
 - Tests unitarios e integración con navegador real. Despliegue de GitHub Pages mediante Actions.
 
 **Fuera de esta versión:** analizar canciones, escuchar/puntuar al alumno, grabar o conectar una batería electrónica. Leer las notas del MIDI de un ejercicio sí es necesario para guiarlo; no se realiza separación de audio ni reconocimiento de canciones.
@@ -82,7 +91,7 @@ El selector muestra todos los archivos para que iOS/Android no deshabiliten MIDI
 3. Comprueba nombre y asignaciones: por ejemplo, nota 36 → bombo, 38 → caja, 42 → charles. Las asignaciones se pueden corregir o dejar como «Omitir».
 4. Guarda el ejercicio y practica. **Instrumentos ↗** permite cambiar las asignaciones o eliminar un ejercicio importado.
 
-Puedes descargar ejercicios desde [Groove Monkee](https://groovemonkee.com/pages/free-midi-loops). Sus archivos **no están incluidos** en este proyecto ni fueron usados en los tests locales. Usa los MIDI de acuerdo con sus condiciones, especialmente antes de redistribuirlos. Los ejemplos incluidos se generaron expresamente para Pulso y no son copias de Groove Monkee.
+Puedes descargar ejercicios desde [Groove Monkee](https://groovemonkee.com/pages/free-midi-loops). Sus archivos **no están incluidos** en este proyecto ni fueron usados en los tests locales. Usa los MIDI de acuerdo con sus condiciones, especialmente antes de redistribuirlos. Los tres pequeños MIDI de prueba se generaron expresamente para Pulso. Las cuatro canciones proceden de audios aportados por el usuario; no son copias de Groove Monkee.
 
 ### Compatibilidad MIDI
 
@@ -160,4 +169,4 @@ El test inicia y cierra su propio servidor, sirve la app en una subcarpeta como 
 | `tests/` | Pruebas unitarias e integración |
 | `.github/workflows/pages.yml` | Validación y despliegue |
 
-Para publicar actualizaciones, incrementa la versión de caché en `sw.js` junto con la versión de la app. Sin dependencias runtime; licencia MIT para el código y los ejercicios originales de este proyecto.
+Para publicar actualizaciones, incrementa la versión de caché en `sw.js` junto con la versión de la app. Sin dependencias runtime; licencia MIT para el código y los tres ejercicios originales de prueba. Esa licencia no concede derechos sobre las cuatro canciones; ver `songs/README.md`.

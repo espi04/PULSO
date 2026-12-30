@@ -26,8 +26,8 @@
       <p class="muted intro">Entra en escena.<br>Sigue la luz y toca a tu ritmo.</p>
       <button id="import-button" class="import-button" data-parent-only><span aria-hidden="true">＋</span> Importar ejercicio MIDI</button>
       <input id="midi-file" type="file" hidden>
-      <div class="library-heading"><h2>Mis ejercicios</h2><span id="exercise-count" class="tiny">0</span></div>
-      <div id="exercise-list" class="exercise-list" aria-label="Ejercicios disponibles"></div>
+      <div class="library-heading"><h2>Mis canciones</h2><span id="exercise-count" class="tiny">0</span></div>
+      <div id="exercise-list" class="exercise-list" aria-label="Canciones y ejercicios disponibles"></div>
       <p class="library-note" data-parent-only>Archivos .mid / .midi · hasta 5 MB<br>También puedes importar tus ejercicios de Groove Monkee.</p>
       <a class="source-link" data-parent-only href="https://groovemonkee.com/pages/free-midi-loops" target="_blank" rel="noopener noreferrer">Buscar ejercicios gratuitos <span aria-hidden="true">↗</span></a>
     </aside>
@@ -37,6 +37,13 @@
         <div><div class="eyebrow" id="exercise-kind">EJERCICIO GUIADO</div><h2 id="exercise-title">Preparando el estudio…</h2><p id="exercise-detail" class="muted">Todo empieza con un pulso.</p></div>
         <button id="edit-button" class="text-button" data-parent-only disabled>Instrumentos ↗</button>
       </div>
+      <section id="learning-card" class="learning-card" aria-label="Tu progreso en esta canción">
+        <div class="section-line"><div><span class="eyebrow">TU AVENTURA DE RITMO</span><h3 id="learning-level">Vamos a empezar</h3></div><strong id="mastery-percent">0 %</strong></div>
+        <div id="mastery-track" class="mastery-track" role="progressbar" aria-label="Recorrido de práctica" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="mastery-fill"></div></div>
+        <p id="learning-stats" class="tiny"></p><p class="tiny">Recorrido de práctica · todavía no mide tus golpes.</p>
+        <div id="song-parts" class="song-parts" aria-label="Fragmentos para practicar"></div>
+        <button id="whole-song" class="text-button">Canción completa ↗</button>
+      </section>
       <div id="stick-legend" class="stick-legend" aria-label="Guía de manos"><span class="left-hand"><b>I</b> Izquierda</span><span class="right-hand"><b>D</b> Derecha</span><span class="foot-hand"><b>↓</b> Pie · bombo</span></div>
       <div class="stage">
         <div class="stage-top"><span class="stage-tag"><span></span> BATERÍA · VISTA DEL BATERISTA</span><span id="bar-position">Compás 1 / 1</span></div>
@@ -90,7 +97,7 @@
         </div><p class="tiny">El halo anuncia la pieza; el pulso marca el golpe. Adapta el aviso y el brillo a la comodidad de quien toca.</p>
       </section>
       <p id="wake-status" class="wake-status" role="status" hidden></p>
-      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V4.0 · CREA TU RITMO</span></footer>
+      <footer class="practice-footer"><span>Tu ritmo tiene poder.</span><span>PULSO / V5.0 · TU AVENTURA DE RITMO</span></footer>
     </section>
   </main>
   <div id="toast" class="toast" role="status" hidden></div>
@@ -127,8 +134,8 @@
     <p>Durante la reproducción Pulso solicita mantener la pantalla encendida. Se libera al pausar, terminar o salir de la app. Si el navegador o el ahorro de batería lo impiden, amplía el tiempo de bloqueo en los ajustes del dispositivo.</p>
     <h3>En iPhone o iPad</h3><p>Abre la dirección de la app en Safari. Pulsa Compartir → Añadir a pantalla de inicio. Tras la primera carga completa, los ejercicios guardados funcionan sin conexión.</p>
     <p class="notice">Usa el altavoz o auriculares con cable para empezar. Si utilizas Bluetooth, ajusta el adelanto de la luz para compensar el desfase.</p>
-    <h3>Modo padres</h3><p>Actívalo en Ajustes de práctica para importar, crear y editar ejercicios o añadir música de fondo. En el editor, elige un momento y activa sus piezas y manos. Puedes aplicar un patrón a sus repeticiones; cerrar sin guardar descarta los cambios. La música y las señales se coordinan al pausar, repetir y cambiar la velocidad. No se incluyen canciones nuevas.</p><h3>Sobre tus ejercicios</h3><p>Se guardan en este navegador. Conserva los MIDI originales: borrar los datos de Safari también elimina los ejercicios importados.</p>
-    <p>Pulso guía ejercicios; no analiza canciones, no escucha lo que tocas y no puntúa los golpes. Los sonidos son sintetizados. Los tres ejercicios incluidos son originales de Pulso.</p>
+    <h3>Modo padres</h3><p>Actívalo en Ajustes de práctica para importar, crear y editar ejercicios o añadir música de fondo. En el editor, elige un momento y activa sus piezas y manos. Puedes aplicar un patrón a sus repeticiones; cerrar sin guardar descarta los cambios. La música y las señales se coordinan al pausar, repetir y cambiar la velocidad. Las cuatro canciones incluyen su acompañamiento preparado a partir de los audios aportados. El reconocimiento de percusión es aproximado y puede editarse. La separación puede dejar restos de voces.</p><h3>Sobre tus ejercicios</h3><p>Se guardan en este navegador. Conserva los MIDI originales: borrar los datos de Safari también elimina los ejercicios importados.</p>
+    <p>Pulso guía ejercicios; no analiza canciones, no escucha lo que tocas y no puntúa los golpes. Los sonidos son sintetizados. La barra muestra qué partes has recorrido. Repetir suma tiempo y XP, pero no completa partes nuevas. Son datos de reproducción, no una evaluación de tus golpes. Se guardan en este dispositivo; la conexión MIDI será una función futura.</p>
     <form method="dialog"><button class="primary-button">Entendido, vamos a tocar</button></form>
   </dialog>
   <noscript>Activa JavaScript para practicar con Pulso.</noscript>
